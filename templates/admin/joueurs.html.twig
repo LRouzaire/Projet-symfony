@@ -1,0 +1,48 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestion des joueurs - M2L Basket</title>
+</head>
+<body>
+
+    <h1>Gestion des joueurs</h1>
+
+    <a href="{{ path('app_admin') }}">Retour au tableau de bord</a>
+
+    <h2>Liste des joueurs</h2>
+
+    {% if joueurs is empty %}
+        <p>Aucun joueur n'est actuellement enregistré.</p>
+    {% else %}
+        <table border="1" cellpadding="10">
+            <thead>
+                <tr>
+                    <th>Prénom</th>
+                    <th>Nom</th>
+                    <th>Date de naissance</th>
+                    <th>Numéro de maillot</th>
+                    <th>Poste</th>
+                    <th>Équipe</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for joueur in joueurs %}
+                    <tr>
+                        <td>{{ joueur.utilisateur.prenom }}</td>
+                        <td>{{ joueur.utilisateur.nom }}</td>
+                        <td>{{ joueur.dateNaissance|date('d/m/Y') }}</td>
+                        <td>{{ joueur.numMaillot }}</td>
+                        <td>{{ joueur.poste }}</td>
+                        <td>{{ joueur.equipe.nom }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% endif %}
+
+</body>
+</html>

@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestion des équipes - M2L Basket</title>
+</head>
+<body>
+
+    <h1>Gestion des équipes</h1>
+
+    <p>
+        <a href="{{ path('app_admin_equipe_ajouter') }}">Ajouter une équipe</a>
+    </p>
+
+    <h2>Liste des équipes</h2>
+
+    {% if equipes is empty %}
+        <p>Aucune équipe n'est actuellement enregistrée.</p>
+    {% else %}
+        
+<table border="1" cellpadding="10">
+    <thead>
+        <tr>
+            <th>Nom</th>
+            <th>Catégorie</th>
+            <th>Championnat</th>
+            <th>Nombre de joueurs</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        {% for equipe in equipes %}
+            <tr>
+                <td>{{ equipe.nom }}</td>
+                <td>{{ equipe.categorie }}</td>
+                <td>{{ equipe.championnat ?? 'Non renseigné' }}</td>
+                <td>{{ equipe.joueurs|length }}</td>
+                <td>
+
+            <a href="{{ path('app_admin_equipe_modifier', {id: equipe.id}) }}">
+                Modifier
+            </a>
+
+            <form method="post" action="{{ path('app_admin_equipe_supprimer', {id: equipe.id}) }}"
+                 onsubmit="return confirm('Voulez-vous vraiment supprimer cette équipe ?');">
+
+                <input type="hidden" name="_token"
+                    value="{{ csrf_token('supprimer_equipe_' ~ equipe.id) }}">
+
+                        <button type="submit">Supprimer</button>
+            </form>
+
+                </td>
+            </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+    {% endif %}
+
+</body>
+</html>

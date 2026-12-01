@@ -19,9 +19,9 @@ class Equipe
     private ?string $nom = null;
 
     #[ORM\Column(length: 50)]
-    private ?string $categroie = null;
+    private ?string $categorie = null;
 
-    #[ORM\Column(length: 100)]
+    #[ORM\Column(length: 100, nullable: true)]
     private ?string $championnat = null;
 
     /**
@@ -59,14 +59,14 @@ class Equipe
         return $this;
     }
 
-    public function getCategroie(): ?string
+    public function getCategorie(): ?string
     {
-        return $this->categroie;
+        return $this->categorie;
     }
 
-    public function setCategroie(string $categroie): static
+    public function setCategorie(string $categorie): static
     {
-        $this->categroie = $categroie;
+        $this->categorie = $categorie;
 
         return $this;
     }
@@ -76,7 +76,7 @@ class Equipe
         return $this->championnat;
     }
 
-    public function setChampionnat(string $championnat): static
+    public function setChampionnat(?string $championnat): static
     {
         $this->championnat = $championnat;
 
@@ -104,7 +104,6 @@ class Equipe
     public function removeJoueur(Joueur $joueur): static
     {
         if ($this->joueurs->removeElement($joueur)) {
-            // set the owning side to null (unless already changed)
             if ($joueur->getEquipe() === $this) {
                 $joueur->setEquipe(null);
             }
@@ -134,7 +133,6 @@ class Equipe
     public function removeEntrainement(Entrainement $entrainement): static
     {
         if ($this->entrainements->removeElement($entrainement)) {
-            // set the owning side to null (unless already changed)
             if ($entrainement->getEquipe() === $this) {
                 $entrainement->setEquipe(null);
             }

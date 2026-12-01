@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modifier une équipe - M2L Basket</title>
+</head>
+<body>
+
+    <h1>Modifier l'équipe {{ equipe.nom }}</h1>
+
+    <p>
+        <a href="{{ path('app_admin_equipes') }}">Retour à la liste des équipes</a>
+    </p>
+
+    {{ form_start(form) }}
+
+        {{ form_row(form.nom) }}
+        {{ form_row(form.categorie) }}
+        {{ form_row(form.championnat) }}
+        {{ form_row(form.submit) }}
+
+    {{ form_end(form) }}
+
+</body>
+</html>

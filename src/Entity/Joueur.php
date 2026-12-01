@@ -37,7 +37,7 @@ class Joueur
      * @var Collection<int, Objectif>
      */
     #[ORM\OneToMany(targetEntity: Objectif::class, mappedBy: 'joueur')]
-    private Collection $objetcifs;
+    private Collection $objectifs;
 
     /**
      * @var Collection<int, Performance>
@@ -121,25 +121,25 @@ class Joueur
      */
     public function getObjetcifs(): Collection
     {
-        return $this->objetcifs;
+        return $this->objectifs;
     }
 
-    public function addObjetcif(Objectif $objetcif): static
+    public function addObjetcif(Objectif $objectif): static
     {
-        if (!$this->objetcifs->contains($objetcif)) {
-            $this->objetcifs->add($objetcif);
-            $objetcif->setJoueur($this);
+        if (!$this->objectifs->contains($objectif)) {
+            $this->objectifs->add($objectif);
+            $objectif->setJoueur($this);
         }
 
         return $this;
     }
 
-    public function removeObjetcif(Objectif $objetcif): static
+    public function removeObjetcif(Objectif $objectif): static
     {
-        if ($this->objetcifs->removeElement($objetcif)) {
+        if ($this->objectifs->removeElement($objectif)) {
             // set the owning side to null (unless already changed)
-            if ($objetcif->getJoueur() === $this) {
-                $objetcif->setJoueur(null);
+            if ($objectif->getJoueur() === $this) {
+                $objectif->setJoueur(null);
             }
         }
 
