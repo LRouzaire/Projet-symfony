@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestion des entraîneurs - M2L Basket</title>
+</head>
+<body>
+
+    <h1>Gestion des entraîneurs</h1>
+    <p>
+        <a href="{{ path('app_admin_entraineur_ajouter') }}">
+            Ajouter un entraîneur
+        </a>
+    </p>
+    <p>
+        <a href="{{ path('app_admin') }}">Retour au tableau de bord</a>
+    </p>
+
+    <h2>Liste des entraîneurs</h2>
+
+    {% if entraineurs is empty %}
+        <p>Aucun entraîneur n'est actuellement enregistré.</p>
+    {% else %}
+        <table border="1" cellpadding="10">
+            <thead>
+                <tr>
+                    <th>Prénom</th>
+                    <th>Nom</th>
+                    <th>E-mail</th>
+                    <th>Poste</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for entraineur in entraineurs %}
+                    <tr>
+                        <td>{{ entraineur.utilisateur.prenom }}</td>
+                        <td>{{ entraineur.utilisateur.nom }}</td>
+                        <td>{{ entraineur.utilisateur.email }}</td>
+                        <td>{{ entraineur.poste }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% endif %}
+
+</body>
+</html>

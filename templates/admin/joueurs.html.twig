@@ -10,6 +10,10 @@
 
     <h1>Gestion des joueurs</h1>
 
+    <p>
+        <a href="{{ path('app_admin_joueur_ajouter') }}">Ajouter un joueur</a>
+    </p>
+
     <a href="{{ path('app_admin') }}">Retour au tableau de bord</a>
 
     <h2>Liste des joueurs</h2>
@@ -26,6 +30,7 @@
                     <th>Numéro de maillot</th>
                     <th>Poste</th>
                     <th>Équipe</th>
+                    <th>Actions</th>
                 </tr>
             </thead>
 
@@ -38,6 +43,24 @@
                         <td>{{ joueur.numMaillot }}</td>
                         <td>{{ joueur.poste }}</td>
                         <td>{{ joueur.equipe.nom }}</td>
+                       
+    <td>
+        <a href="{{ path('app_admin_joueur_modifier', {id: joueur.id}) }}">
+            Modifier
+        </a>
+
+        <form method="post"
+            action="{{ path('app_admin_joueur_supprimer', {id: joueur.id}) }}"
+            onsubmit="return confirm('Voulez-vous vraiment supprimer ce joueur ?');">
+
+            <input type="hidden"
+                name="_token"
+                   value="{{ csrf_token('supprimer_joueur_' ~ joueur.id) }}">
+
+            <button type="submit">Supprimer</button>
+        </form>
+    </td>
+
                     </tr>
                 {% endfor %}
             </tbody>

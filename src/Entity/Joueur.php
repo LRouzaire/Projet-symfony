@@ -46,10 +46,10 @@ class Joueur
     private Collection $performances;
 
     public function __construct()
-    {
-        $this->objetcifs = new ArrayCollection();
-        $this->performances = new ArrayCollection();
-    }
+{
+    $this->objectifs = new ArrayCollection();
+    $this->performances = new ArrayCollection();
+}
 
     public function getId(): ?int
     {
@@ -119,12 +119,12 @@ class Joueur
     /**
      * @return Collection<int, Objectif>
      */
-    public function getObjetcifs(): Collection
+        public function getObjectifs(): Collection
     {
         return $this->objectifs;
     }
 
-    public function addObjetcif(Objectif $objectif): static
+    public function addObjectif(Objectif $objectif): static
     {
         if (!$this->objectifs->contains($objectif)) {
             $this->objectifs->add($objectif);
@@ -134,10 +134,9 @@ class Joueur
         return $this;
     }
 
-    public function removeObjetcif(Objectif $objectif): static
+    public function removeObjectif(Objectif $objectif): static
     {
         if ($this->objectifs->removeElement($objectif)) {
-            // set the owning side to null (unless already changed)
             if ($objectif->getJoueur() === $this) {
                 $objectif->setJoueur(null);
             }
