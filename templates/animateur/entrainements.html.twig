@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Mes entraînements - M2L Basket</title>
+</head>
+<body>
+
+    <h1>Mes entraînements</h1>
+
+    <a href="{{ path('app_animateur') }}">Retour au tableau de bord</a>
+
+    <p>
+        <a href="{{ path('app_animateur_entrainement_ajouter') }}">
+            Ajouter un entraînement
+        </a>
+    </p>
+
+    {% for message in app.flashes('success') %}
+        <p>{{ message }}</p>
+    {% endfor %}
+
+    {% if entrainements is empty %}
+        <p>Vous n'avez pas encore d'entraînement.</p>
+    {% else %}
+        <table border="1" cellpadding="8">
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Heure</th>
+                    <th>Lieu</th>
+                    <th>Équipe</th>
+                    <th>Objectif</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for entrainement in entrainements %}
+                    <tr>
+                        <td>{{ entrainement.dateEntrainement|date('d/m/Y') }}</td>
+                        <td>{{ entrainement.heure|date('H:i') }}</td>
+                        <td>{{ entrainement.lieu }}</td>
+                        <td>{{ entrainement.equipe.nom }}</td>
+                        <td>{{ entrainement.objectif }}</td>
+                        <td>
+                            <a href="{{ path('app_animateur_entrainement_modifier', {
+                                id: entrainement.id
+                            }) }}">
+                                Modifier
+                            </a>
+
+                            <form method="post"
+                                  action="{{ path('app_animateur_entrainement_supprimer', {
+                                      id: entrainement.id
+                                  }) }}"
+                                  onsubmit="return confirm('Supprimer cet entraînement ?');">
+
+                                <input type="hidden" name="_token"
+                                    value="{{ csrf_token('supprimer_entrainement_' ~ entrainement.id) }}">
+
+                                <button type="submit">Supprimer</button>
+                            </form>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% endif %}
+
+</body>
+</html>

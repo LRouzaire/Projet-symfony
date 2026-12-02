@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Espace animateur - M2L Basket</title>
+</head>
+<body>
+
+    <h1>Espace animateur</h1>
+
+    <p>
+        Bienvenue {{ app.user.prenom }} {{ app.user.nom }}
+    </p>
+
+    <h2>Gestion du club</h2>
+
+    <ul>
+        <li><a href="{{ path('app_animateur_entrainements') }}">Mes entraînements</a></li>
+        <li><a href="#">Gestion des équipes</a></li>
+        <li><a href="#">Inscriptions aux compétitions</a></li>
+        <li><a href="#">Objectifs sportifs des adhérents</a></li>
+    </ul>
+
+    <a href="{{ path('app_logout') }}">Se déconnecter</a>
+
+</body>
+</html>

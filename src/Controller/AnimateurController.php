@@ -1,0 +1,157 @@
+<?php
+
+namespace App\Controller;
+
+use App\Entity\Entrainement;
+use App\Entity\Entraineur;
+use App\Form\EntrainementAnimateurType;
+use App\Repository\EntrainementRepository;
+use App\Repository\EntraineurRepository;
+use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
+
+#[Route('/animateur')]
+#[IsGranted('ROLE_ENTRAINEUR')]
+class AnimateurController extends AbstractController
+{
+    // Tableau de bord
+    #[Route('', name: 'app_animateur')]
+    public function index(): Response
+    {
+        return $this->render('animateur/index.html.twig');
+    }
+
+    // Récupérer l'entraîneur connecté
+    private function getEntraineurConnecte(
+        EntraineurRepository $entraineurRepository
+    ): Entraineur {
+        $entraineur = $entraineurRepository->findOneBy([
+            'utilisateur' => $this->getUser()
+        ]);
+
+        if (!$entraineur) {
+            throw $this->createAccessDeniedException(
+                'Aucun profil entraîneur associé à ce compte.'
+            );
+        }
+
+        return $entraineur;
+    }
+
+    // Afficher les entraînements de l'animateur
+    #[Route('/entrainements', name: 'app_animateur_entrainements')]
+    public function entrainements(
+        EntrainementRepository $entrainementRepository,
+        EntraineurRepository $entraineurRepository
+    ): Response {
+        $entraineur = $this->getEntraineurConnecte($entraineurRepository);
+
+        $entrainements = $entrainementRepository->findBy(
+            ['entraineur' => $entraineur],
+            ['dateEntrainement' => 'ASC']
+        );
+
+        return $this->render('animateur/entrainements.html.twig', [
+            'entrainements' => $entrainements,
+        ]);
+    }
+
+    // Ajouter un entraînement
+    #[Route('/entrainements/ajouter', name: 'app_animateur_entrainement_ajouter')]
+    public function ajouterEntrainement(
+        Request $request,
+        EntityManagerInterface $entityManager,
+        EntraineurRepository $entraineurRepository
+    ): Response {
+        $entraineur = $this->getEntraineurConnecte($entraineurRepository);
+
+        $entrainement = new Entrainement();
+
+        $form = $this->createForm(EntrainementAnimateurType::class, $entrainement);
+        $form->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            $entrainement->setEntraineur($entraineur);
+
+            $entityManager->persist($entrainement);
+            $entityManager->flush();
+
+            $this->addFlash('success', 'Entraînement ajouté avec succès.');
+
+            return $this->redirectToRoute('app_animateur_entrainements');
+        }
+
+        return $this->render('animateur/ajouter_entrainement.html.twig', [
+            'form' => $form,
+        ]);
+    }
+
+    // Vérifier qu'un entraînement appartient à l'animateur
+    private function verifierEntrainement(
+        Entrainement $entrainement,
+        Entraineur $entraineur
+    ): void {
+        if ($entrainement->getEntraineur() !== $entraineur) {
+            throw $this->createAccessDeniedException(
+                'Vous ne pouvez pas gérer cet entraînement.'
+            );
+        }
+    }
+
+    // Modifier un entraînement
+    #[Route('/entrainements/{id}/modifier', name: 'app_animateur_entrainement_modifier')]
+    public function modifierEntrainement(
+        Entrainement $entrainement,
+        Request $request,
+        EntityManagerInterface $entityManager,
+        EntraineurRepository $entraineurRepository
+    ): Response {
+        $entraineur = $this->getEntraineurConnecte($entraineurRepository);
+
+        $this->verifierEntrainement($entrainement, $entraineur);
+
+        $form = $this->createForm(EntrainementAnimateurType::class, $entrainement);
+        $form->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            $entityManager->flush();
+
+            $this->addFlash('success', 'Entraînement modifié avec succès.');
+
+            return $this->redirectToRoute('app_animateur_entrainements');
+        }
+
+        return $this->render('animateur/modifier_entrainement.html.twig', [
+            'form' => $form,
+        ]);
+    }
+
+    // Supprimer un entraînement
+    #[Route('/entrainements/{id}/supprimer', name: 'app_animateur_entrainement_supprimer', methods: ['POST'])]
+    public function supprimerEntrainement(
+        Entrainement $entrainement,
+        Request $request,
+        EntityManagerInterface $entityManager,
+        EntraineurRepository $entraineurRepository
+    ): Response {
+        $entraineur = $this->getEntraineurConnecte($entraineurRepository);
+
+        $this->verifierEntrainement($entrainement, $entraineur);
+
+        if ($this->isCsrfTokenValid(
+            'supprimer_entrainement_' . $entrainement->getId(),
+            $request->request->get('_token')
+        )) {
+            $entityManager->remove($entrainement);
+            $entityManager->flush();
+
+            $this->addFlash('success', 'Entraînement supprimé avec succès.');
+        }
+
+        return $this->redirectToRoute('app_animateur_entrainements');
+    }
+}

@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Ajouter un entraînement - M2L Basket</title>
+</head>
+<body>
+
+    <h1>Ajouter un entraînement</h1>
+
+    <a href="{{ path('app_animateur_entrainements') }}">
+        Retour à mes entraînements
+    </a>
+
+    {{ form_start(form) }}
+        {{ form_widget(form) }}
+    {{ form_end(form) }}
+
+</body>
+</html>
