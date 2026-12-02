@@ -1,3 +1,195 @@
+
+/* ==============================
+   M2L BASKET - IDENTITE VISUELLE
+================================= */
+
+:root {
+    --color-background: #101012;
+    --color-surface: #252529;
+    --color-text: #F4F4F5;
+    --color-muted: #A1A1AA;
+    --color-primary: #D9364F;
+    --color-primary-hover: #B92B42;
+    --color-border: #39393F;
+}
+
+/* Réinitialisation */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
 body {
-    background-color: skyblue;
+    min-height: 100vh;
+    background-color: var(--color-background);
+    color: var(--color-text);
+    font-family: Arial, Helvetica, sans-serif;
+    line-height: 1.6;
+}
+
+/* Titres */
+
+h1, h2, h3 {
+    color: var(--color-text);
+    font-weight: 700;
+}
+
+/* Liens */
+
+a {
+    color: var(--color-primary);
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+a:hover {
+    color: var(--color-primary-hover);
+}
+
+/* Boutons */
+
+button,
+.btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 12px 20px;
+    border: none;
+    border-radius: 8px;
+    background-color: var(--color-primary);
+    color: white;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+button:hover,
+.btn-primary:hover {
+    background-color: var(--color-primary-hover);
+    transform: translateY(-2px);
+}
+
+/* Champs de formulaire */
+
+input,
+select,
+textarea {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    background-color: var(--color-surface);
+    color: var(--color-text);
+    font: inherit;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+    outline: none;
+    border-color: var(--color-primary);
+}
+
+/* Cartes */
+
+.card {
+    padding: 24px;
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+    background-color: var(--color-surface);
+}
+
+/* Texte secondaire */
+
+.text-muted {
+    color: var(--color-muted);
+}
+
+/* ==============================
+   PAGE DE CONNEXION
+================================= */
+
+.login-page {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+}
+
+.login-card {
+    width: 100%;
+    max-width: 430px;
+    padding: 40px;
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: 16px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
+}
+
+.login-logo {
+    text-align: center;
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: 2px;
+}
+
+.login-logo span {
+    color: var(--color-primary);
+}
+
+.login-subtitle {
+    margin-top: 5px;
+    margin-bottom: 30px;
+    color: var(--color-muted);
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-align: center;
+}
+
+.login-card h1 {
+    margin-bottom: 5px;
+    text-align: center;
+    font-size: 28px;
+}
+
+.login-description {
+    margin-bottom: 28px;
+    color: var(--color-muted);
+    text-align: center;
+}
+
+.form-group {
+    margin-bottom: 20px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 600;
+}
+
+.login-card .btn-primary {
+    width: 100%;
+    margin-top: 10px;
+}
+
+.alert-error {
+    margin-bottom: 20px;
+    padding: 12px;
+    border: 1px solid var(--color-primary);
+    border-radius: 8px;
+    background-color: rgba(217, 54, 79, 0.12);
+    color: #FF7185;
+    font-size: 14px;
+}
+
+.login-footer {
+    margin-top: 30px;
+    color: var(--color-muted);
+    font-size: 12px;
+    text-align: center;
 }
