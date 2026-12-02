@@ -26,7 +26,7 @@ class Objectif
     #[ORM\Column(length: 50)]
     private ?string $statut = null;
 
-    #[ORM\ManyToOne(inversedBy: 'objetcifs')]
+    #[ORM\ManyToOne(inversedBy: 'objectifs')]
     #[ORM\JoinColumn(nullable: false)]
     private ?Joueur $joueur = null;
 

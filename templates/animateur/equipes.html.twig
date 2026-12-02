@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Mes équipes - M2L Basket</title>
+</head>
+<body>
+
+    <h1>Mes équipes</h1>
+
+    <a href="{{ path('app_animateur') }}">
+        Retour au tableau de bord
+    </a>
+
+    {% if equipes is empty %}
+        <p>Aucune équipe ne vous est actuellement associée.</p>
+    {% else %}
+
+        {% for equipe in equipes %}
+
+            <h2>{{ equipe.nom }}</h2>
+
+            <p>Catégorie : {{ equipe.categorie }}</p>
+            <p>Championnat : {{ equipe.championnat ?? 'Non renseigné' }}</p>
+
+            <h3>Joueurs de l'équipe</h3>
+
+            {% if equipe.joueurs is empty %}
+                <p>Aucun joueur dans cette équipe.</p>
+            {% else %}
+                <ul>
+                    {% for joueur in equipe.joueurs %}
+                        <li>
+                            {{ joueur.utilisateur.prenom }}
+                            {{ joueur.utilisateur.nom }}
+                            - N° {{ joueur.numMaillot }}
+                            - {{ joueur.poste }}
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+
+            <hr>
+
+        {% endfor %}
+
+    {% endif %}
+
+</body>
+</html>

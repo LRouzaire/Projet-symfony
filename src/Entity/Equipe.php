@@ -36,10 +36,19 @@ class Equipe
     #[ORM\OneToMany(targetEntity: Entrainement::class, mappedBy: 'equipe')]
     private Collection $entrainements;
 
+
+    /**
+     * @var Collection<int, Competition>
+     */
+    #[ORM\ManyToMany(targetEntity: Competition::class, mappedBy: 'equipes')]
+    private Collection $competitions;
+
+
     public function __construct()
     {
         $this->joueurs = new ArrayCollection();
         $this->entrainements = new ArrayCollection();
+        $this->competitions = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -140,4 +149,32 @@ class Equipe
 
         return $this;
     }
+
+    /**
+     * @return Collection<int, Competition>
+     */
+    public function getCompetitions(): Collection
+    {
+        return $this->competitions;
+    }
+
+    public function addCompetition(Competition $competition): static
+    {
+        if (!$this->competitions->contains($competition)) {
+            $this->competitions->add($competition);
+            $competition->addEquipe($this);
+        }
+
+        return $this;
+    }
+
+    public function removeCompetition(Competition $competition): static
+    {
+        if ($this->competitions->removeElement($competition)) {
+            $competition->removeEquipe($this);
+        }
+
+        return $this;
+    }
+
 }

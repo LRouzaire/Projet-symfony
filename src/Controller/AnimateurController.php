@@ -154,4 +154,38 @@ class AnimateurController extends AbstractController
 
         return $this->redirectToRoute('app_animateur_entrainements');
     }
+
+
+    // Afficher les équipes suivies par l'animateur
+    #[Route('/equipes', name: 'app_animateur_equipes')]
+    public function equipes(
+        EntrainementRepository $entrainementRepository,
+        EntraineurRepository $entraineurRepository
+    ): Response {
+        $entraineur = $this->getEntraineurConnecte($entraineurRepository);
+
+        $entrainements = $entrainementRepository->createQueryBuilder('e')
+            ->join('e.equipe', 'equipe')
+            ->where('e.entraineur = :entraineur')
+            ->setParameter('entraineur', $entraineur)
+            ->orderBy('equipe.nom', 'ASC')
+            ->getQuery()
+            ->getResult();
+
+        $equipes = [];
+
+        foreach ($entrainements as $entrainement) {
+            $equipe = $entrainement->getEquipe();
+
+            // Éviter les doublons
+            if (!in_array($equipe, $equipes, true)) {
+                $equipes[] = $equipe;
+            }
+        }
+
+        return $this->render('animateur/equipes.html.twig', [
+            'equipes' => $equipes,
+        ]);
+    }
+
 }
