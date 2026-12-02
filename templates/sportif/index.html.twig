@@ -1,20 +1,57 @@
-{% extends 'base.html.twig' %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mon espace sportif</title>
+</head>
+<body>
 
-{% block title %}Hello SportifController!{% endblock %}
+    <h1>Mon espace sportif</h1>
 
-{% block body %}
-<style>
-    .example-wrapper { margin: 1em auto; max-width: 800px; width: 95%; font: 18px/1.5 sans-serif; }
-    .example-wrapper code { background: #F5F5F5; padding: 2px 6px; }
-</style>
+    <h2>
+        Bienvenue {{ app.user.prenom }} {{ app.user.nom }}
+    </h2>
 
-<div class="example-wrapper">
-    <h1>Hello {{ controller_name }}! ✅</h1>
+    <p>Équipe : {{ joueur.equipe.nom }}</p>
 
-    This friendly message is coming from:
-    <ul>
-        <li>Your controller at <code>C:/projet-symfony/Conception/M2L_basket/src/Controller/SportifController.php</code></li>
-        <li>Your template at <code>C:/projet-symfony/Conception/M2L_basket/templates/sportif/index.html.twig</code></li>
-    </ul>
-</div>
-{% endblock %}
+    <hr>
+
+    <h2>Mes objectifs sportifs</h2>
+
+    {% for objectif in objectifs %}
+
+        <article>
+            <h3>{{ objectif.description }}</h3>
+
+            <p>
+                Date de création :
+                {{ objectif.dateCreation|date('d/m/Y') }}
+            </p>
+
+            {% if objectif.dateEcheance %}
+                <p>
+                    Date d'échéance :
+                    {{ objectif.dateEcheance|date('d/m/Y') }}
+                </p>
+            {% else %}
+                <p>Aucune date d'échéance définie.</p>
+            {% endif %}
+
+            <p>
+                Statut : <strong>{{ objectif.statut }}</strong>
+            </p>
+        </article>
+
+        <hr>
+
+    {% else %}
+        <p>Tu n'as pas encore d'objectif sportif.</p>
+    {% endfor %}
+
+    <p>
+        <a href="{{ path('app_logout') }}">Se déconnecter</a>
+    </p>
+
+</body>
+</html>
