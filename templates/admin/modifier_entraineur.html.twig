@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modifier un entraîneur - M2L Basket</title>
+</head>
+<body>
+
+    <h1>
+        Modifier l’entraîneur
+        {{ entraineur.utilisateur.prenom }}
+        {{ entraineur.utilisateur.nom }}
+    </h1>
+
+    <p>
+        <a href="{{ path('app_admin_entraineurs') }}">
+            Retour à la liste des entraîneurs
+        </a>
+    </p>
+
+    {{ form_start(form) }}
+
+        <h2>Informations du compte</h2>
+
+        {{ form_row(form.prenom) }}
+        {{ form_row(form.nom) }}
+        {{ form_row(form.email) }}
+
+        <p>Laisse le mot de passe vide pour conserver l'ancien.</p>
+        {{ form_row(form.password) }}
+
+        <h2>Informations professionnelles</h2>
+
+        {{ form_row(form.poste) }}
+        {{ form_row(form.submit) }}
+
+    {{ form_end(form) }}
+
+</body>
+</html>

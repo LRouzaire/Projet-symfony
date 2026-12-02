@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestion des compétitions - M2L Basket</title>
+</head>
+<body>
+
+    <h1>Gestion des compétitions</h1>
+
+    <p>
+        <a href="{{ path('app_admin') }}">Retour au tableau de bord</a>
+    </p>
+
+    <p>
+        <a href="{{ path('app_admin_competition_ajouter') }}">
+            Ajouter une compétition
+        </a>
+    </p>
+
+    {% for message in app.flashes('success') %}
+        <p>{{ message }}</p>
+    {% endfor %}
+
+    {% for message in app.flashes('error') %}
+        <p>{{ message }}</p>
+    {% endfor %}
+
+    {% if competitions is empty %}
+        <p>Aucune compétition enregistrée.</p>
+    {% else %}
+        <table border="1">
+            <thead>
+                <tr>
+                    <th>Nom</th>
+                    <th>Date de début</th>
+                    <th>Date de fin</th>
+                    <th>Lieu</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for competition in competitions %}
+                    <tr>
+                        <td>{{ competition.nom }}</td>
+                        <td>{{ competition.dateDebut|date('d/m/Y') }}</td>
+                        <td>
+                            {% if competition.dateFin %}
+                                {{ competition.dateFin|date('d/m/Y') }}
+                            {% else %}
+                                Non renseignée
+                            {% endif %}
+                        </td>
+                        <td>{{ competition.lieu ?: 'Non renseigné' }}</td>
+                        <td>
+                            <a href="{{ path('app_admin_competition_modifier', {
+                                id: competition.id
+                            }) }}">
+                                Modifier
+                            </a>
+
+                            <form method="post"
+                                  action="{{ path('app_admin_competition_supprimer', {
+                                      id: competition.id
+                                  }) }}"
+                                  onsubmit="return confirm('Voulez-vous vraiment supprimer cette compétition ?');">
+
+                                <input type="hidden" name="_token"
+                                       value="{{ csrf_token('supprimer_competition_' ~ competition.id) }}">
+
+                                <button type="submit">Supprimer</button>
+                            </form>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% endif %}
+
+</body>
+</html>

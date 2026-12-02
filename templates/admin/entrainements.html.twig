@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestion des entraînements - M2L Basket</title>
+</head>
+<body>
+
+    <h1>Gestion des entraînements</h1>
+
+    <p>
+        <a href="{{ path('app_admin') }}">Retour au tableau de bord</a>
+    </p>
+
+    <p>
+        <a href="{{ path('app_admin_entrainement_ajouter') }}">
+            Ajouter un entraînement
+        </a>
+    </p>
+
+    {% for message in app.flashes('success') %}
+        <p style="color: green;">{{ message }}</p>
+    {% endfor %}
+
+    {% for message in app.flashes('error') %}
+        <p style="color: red;">{{ message }}</p>
+    {% endfor %}
+
+    <h2>Liste des entraînements</h2>
+
+    {% if entrainements is empty %}
+        <p>Aucun entraînement n'est actuellement enregistré.</p>
+    {% else %}
+        <table border="1" cellpadding="10">
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Heure</th>
+                    <th>Lieu</th>
+                    <th>Objectif</th>
+                    <th>Entraîneur</th>
+                    <th>Équipe</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for entrainement in entrainements %}
+                    <tr>
+                        <td>{{ entrainement.dateEntrainement|date('d/m/Y') }}</td>
+                        <td>{{ entrainement.heure|date('H:i') }}</td>
+                        <td>{{ entrainement.lieu }}</td>
+                        <td>{{ entrainement.objectif ?? 'Non renseigné' }}</td>
+                        <td>
+                            {{ entrainement.entraineur.utilisateur.prenom }}
+                            {{ entrainement.entraineur.utilisateur.nom }}
+                        </td>
+                        <td>{{ entrainement.equipe.nom }}</td>
+                        <td>
+                            <a href="{{ path('app_admin_entrainement_modifier', {id: entrainement.id}) }}">
+                                Modifier
+                            </a>
+
+                            <form method="post"
+                                  action="{{ path('app_admin_entrainement_supprimer', {id: entrainement.id}) }}"
+                                  onsubmit="return confirm('Voulez-vous vraiment supprimer cet entraînement ?');">
+
+                                <input type="hidden"
+                                       name="_token"
+                                       value="{{ csrf_token('supprimer_entrainement_' ~ entrainement.id) }}">
+
+                                <button type="submit">Supprimer</button>
+                            </form>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% endif %}
+
+</body>
+</html>

@@ -2,6 +2,12 @@
 
 namespace App\Controller;
 
+use App\Entity\Competition;
+use App\Form\CompetitionType;
+use App\Repository\CompetitionRepository;
+use App\Entity\Entrainement;
+use App\Form\EntrainementType;
+use App\Repository\EntrainementRepository;
 use App\Entity\Equipe;
 use App\Form\JoueurType;
 use App\Entity\Joueur;
@@ -383,6 +389,283 @@ final class AdminController extends AbstractController
         ]);
     }
 
+    #[Route('/entraineurs/{id}/modifier', name: 'app_admin_entraineur_modifier')]
+    public function modifierEntraineur(
+        Entraineur $entraineur,
+        Request $request,
+        EntityManagerInterface $entityManager,
+        UtilisateurRepository $utilisateurRepository,
+        UserPasswordHasherInterface $passwordHasher
+    ): Response {
+        $utilisateur = $entraineur->getUtilisateur();
 
+        $form = $this->createForm(EntraineurType::class, $entraineur);
+
+        $form->add('prenom', \Symfony\Component\Form\Extension\Core\Type\TextType::class, [
+        'mapped' => false,
+        'label' => 'Prénom',
+        ]);
+
+        $form->add('nom', \Symfony\Component\Form\Extension\Core\Type\TextType::class, [
+            'mapped' => false,
+            'label' => 'Nom',
+        ]);
+
+        $form->add('email', \Symfony\Component\Form\Extension\Core\Type\EmailType::class, [
+            'mapped' => false,
+            'label' => 'Adresse e-mail',
+        ]);
+
+        $form->add('password', \Symfony\Component\Form\Extension\Core\Type\PasswordType::class, [
+            'mapped' => false,
+            'required' => false,
+            'label' => 'Nouveau mot de passe',
+        ]);
+
+        $form->get('prenom')->setData($utilisateur->getPrenom());
+        $form->get('nom')->setData($utilisateur->getNom());
+        $form->get('email')->setData($utilisateur->getEmail());
+
+        $form->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            $email = $form->get('email')->getData();
+
+            $utilisateurExistant = $utilisateurRepository->findOneBy(['email' => $email]);
+
+            if ($utilisateurExistant !== null && $utilisateurExistant !== $utilisateur) {
+                $this->addFlash('error', 'Cette adresse e-mail est déjà utilisée.');
+
+                return $this->redirectToRoute('app_admin_entraineur_modifier', [
+                    'id' => $entraineur->getId(),
+                ]);
+            }
+
+            $utilisateur->setPrenom($form->get('prenom')->getData());
+            $utilisateur->setNom($form->get('nom')->getData());
+            $utilisateur->setEmail($email);
+
+            $nouveauMotDePasse = $form->get('password')->getData();
+
+            if ($nouveauMotDePasse) {
+                $utilisateur->setPassword(
+                    $passwordHasher->hashPassword($utilisateur, $nouveauMotDePasse)
+                );
+            }
+
+            $entityManager->flush();
+
+            $this->addFlash('success', 'L’entraîneur a été modifié avec succès.');
+
+            return $this->redirectToRoute('app_admin_entraineurs');
+        }
+
+        return $this->render('admin/modifier_entraineur.html.twig', [
+            'form' => $form,
+            'entraineur' => $entraineur,
+        ]);
+    }
+
+    #[Route('/entraineurs/{id}/supprimer', name: 'app_admin_entraineur_supprimer', methods: ['POST'])]
+    public function supprimerEntraineur(
+        Entraineur $entraineur,
+        Request $request,
+        EntityManagerInterface $entityManager
+    ): RedirectResponse {
+
+        // Vérification du jeton CSRF
+        if (!$this->isCsrfTokenValid(
+            'supprimer_entraineur_' . $entraineur->getId(),
+            $request->request->get('_token')
+        )) {
+            throw $this->createAccessDeniedException('Jeton CSRF invalide.');
+        }
+
+        // Empêcher la suppression si des entraînements existent
+        if (!$entraineur->getEntrainements()->isEmpty()) {
+            $this->addFlash(
+                'error',
+                'Impossible de supprimer cet entraîneur : des entraînements lui sont associés.'
+            );
+
+            return $this->redirectToRoute('app_admin_entraineurs');
+        }
+
+        // Récupérer le compte utilisateur associé
+        $utilisateur = $entraineur->getUtilisateur();
+
+        // Supprimer d'abord la fiche entraîneur
+        $entityManager->remove($entraineur);
+        $entityManager->flush();
+
+        // Puis supprimer son compte utilisateur
+        $entityManager->remove($utilisateur);
+        $entityManager->flush();
+
+        $this->addFlash('success', 'L’entraîneur a été supprimé avec succès.');
+
+        return $this->redirectToRoute('app_admin_entraineurs');
+    }
+
+    #[Route('/entrainements', name: 'app_admin_entrainements')]
+    public function entrainements(
+        EntrainementRepository $entrainementRepository
+    ): Response {
+        $entrainements = $entrainementRepository->findAll();
+
+        return $this->render('admin/entrainements.html.twig', [
+            'entrainements' => $entrainements,
+        ]);
+    }
+    #[Route('/entrainements/ajouter', name: 'app_admin_entrainement_ajouter')]
+    public function ajouterEntrainement(
+        Request $request,
+        EntityManagerInterface $entityManager
+    ): Response {
+        $entrainement = new Entrainement();
+
+        $form = $this->createForm(EntrainementType::class, $entrainement);
+        $form->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            $entityManager->persist($entrainement);
+            $entityManager->flush();
+
+            $this->addFlash('success', 'L’entraînement a été créé avec succès.');
+
+            return $this->redirectToRoute('app_admin_entrainements');
+        }
+
+        return $this->render('admin/ajouter_entrainement.html.twig', [
+            'form' => $form,
+        ]);
+    }
+    #[Route('/entrainements/{id}/modifier', name: 'app_admin_entrainement_modifier')]
+    public function modifierEntrainement(
+        Entrainement $entrainement,
+        Request $request,
+        EntityManagerInterface $entityManager
+    ): Response {
+        $form = $this->createForm(EntrainementType::class, $entrainement);
+        $form->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            $entityManager->flush();
+
+            $this->addFlash('success', 'L’entraînement a été modifié avec succès.');
+
+            return $this->redirectToRoute('app_admin_entrainements');
+        }
+
+        return $this->render('admin/modifier_entrainement.html.twig', [
+            'form' => $form,
+            'entrainement' => $entrainement,
+        ]);
+    }
+    #[Route('/entrainements/{id}/supprimer', name: 'app_admin_entrainement_supprimer', methods: ['POST'])]
+    public function supprimerEntrainement(
+        Entrainement $entrainement,
+        Request $request,
+        EntityManagerInterface $entityManager
+    ): RedirectResponse {
+
+        if (!$this->isCsrfTokenValid(
+            'supprimer_entrainement_' . $entrainement->getId(),
+            $request->request->get('_token')
+        )) {
+            throw $this->createAccessDeniedException('Jeton CSRF invalide.');
+        }
+
+        $entityManager->remove($entrainement);
+        $entityManager->flush();
+
+        $this->addFlash('success', 'L’entraînement a été supprimé avec succès.');
+
+        return $this->redirectToRoute('app_admin_entrainements');
+    }
+    #[Route('/competitions', name: 'app_admin_competitions')]
+    public function competitions(
+        CompetitionRepository $competitionRepository
+    ): Response {
+        $competitions = $competitionRepository->findAll();
+
+        return $this->render('admin/competitions.html.twig', [
+            'competitions' => $competitions,
+        ]);
+    }
+    #[Route('/competitions/ajouter', name: 'app_admin_competition_ajouter')]
+    public function ajouterCompetition(
+        Request $request,
+        EntityManagerInterface $entityManager
+    ): Response {
+        $competition = new Competition();
+
+        $form = $this->createForm(CompetitionType::class, $competition);
+        $form->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            $entityManager->persist($competition);
+            $entityManager->flush();
+
+            $this->addFlash('success', 'La compétition a été créée avec succès.');
+
+            return $this->redirectToRoute('app_admin_competitions');
+        }
+
+        return $this->render('admin/ajouter_competition.html.twig', [
+            'form' => $form,
+        ]);
+    }
+    #[Route('/competitions/{id}/modifier', name: 'app_admin_competition_modifier')]
+    public function modifierCompetition(
+        Competition $competition,
+        Request $request,
+        EntityManagerInterface $entityManager
+    ): Response {
+        $form = $this->createForm(CompetitionType::class, $competition);
+        $form->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            $entityManager->flush();
+
+            $this->addFlash('success', 'La compétition a été modifiée avec succès.');
+
+            return $this->redirectToRoute('app_admin_competitions');
+        }
+
+        return $this->render('admin/modifier_competition.html.twig', [
+            'form' => $form,
+            'competition' => $competition,
+        ]);
+    }
+    #[Route('/competitions/{id}/supprimer', name: 'app_admin_competition_supprimer', methods: ['POST'])]
+    public function supprimerCompetition(
+        Competition $competition,
+        Request $request,
+        EntityManagerInterface $entityManager
+    ): RedirectResponse {
+        if (!$this->isCsrfTokenValid(
+            'supprimer_competition_' . $competition->getId(),
+            $request->request->get('_token')
+        )) {
+            throw $this->createAccessDeniedException('Jeton CSRF invalide.');
+        }
+
+        if (!$competition->getRencontres()->isEmpty()) {
+            $this->addFlash(
+                'error',
+                'Impossible de supprimer cette compétition : des rencontres y sont associées.'
+            );
+
+            return $this->redirectToRoute('app_admin_competitions');
+        }
+
+        $entityManager->remove($competition);
+        $entityManager->flush();
+
+        $this->addFlash('success', 'La compétition a été supprimée avec succès.');
+
+        return $this->redirectToRoute('app_admin_competitions');
+    }
 
 }

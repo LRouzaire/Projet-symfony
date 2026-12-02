@@ -29,6 +29,7 @@
                     <th>Nom</th>
                     <th>E-mail</th>
                     <th>Poste</th>
+                    <th>Action</th>
                 </tr>
             </thead>
 
@@ -39,6 +40,24 @@
                         <td>{{ entraineur.utilisateur.nom }}</td>
                         <td>{{ entraineur.utilisateur.email }}</td>
                         <td>{{ entraineur.poste }}</td>
+                        
+                    <td>
+                        <a href="{{ path('app_admin_entraineur_modifier', {id: entraineur.id}) }}">
+                            Modifier
+                        </a>
+
+                        <form method="post"
+                            action="{{ path('app_admin_entraineur_supprimer', {id: entraineur.id}) }}"
+                            onsubmit="return confirm('Voulez-vous vraiment supprimer cet entraîneur ?');">
+
+                            <input type="hidden"
+                            name="_token"
+                            value="{{ csrf_token('supprimer_entraineur_' ~ entraineur.id) }}">
+
+                            <button type="submit">Supprimer</button>
+                        </form>
+                    </td>
+
                     </tr>
                 {% endfor %}
             </tbody>

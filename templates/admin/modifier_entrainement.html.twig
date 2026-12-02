@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modifier un entraînement - M2L Basket</title>
+</head>
+<body>
+
+    <h1>Modifier un entraînement</h1>
+
+    <p>
+        <a href="{{ path('app_admin_entrainements') }}">
+            Retour à la liste des entraînements
+        </a>
+    </p>
+
+    {{ form_start(form) }}
+
+        {{ form_row(form.dateEntrainement) }}
+        {{ form_row(form.heure) }}
+        {{ form_row(form.lieu) }}
+        {{ form_row(form.objectif) }}
+        {{ form_row(form.entraineur) }}
+        {{ form_row(form.equipe) }}
+        {{ form_row(form.submit) }}
+
+    {{ form_end(form) }}
+
+</body>
+</html>
