@@ -2,6 +2,9 @@
 
 namespace App\Controller;
 
+use App\Entity\Rencontre;
+use App\Form\RencontreType;
+use App\Repository\RencontreRepository;
 use App\Entity\Competition;
 use App\Form\CompetitionType;
 use App\Repository\CompetitionRepository;
@@ -597,8 +600,11 @@ final class AdminController extends AbstractController
     public function ajouterCompetition(
         Request $request,
         EntityManagerInterface $entityManager
+        
     ): Response {
         $competition = new Competition();
+
+        
 
         $form = $this->createForm(CompetitionType::class, $competition);
         $form->handleRequest($request);
@@ -668,4 +674,88 @@ final class AdminController extends AbstractController
         return $this->redirectToRoute('app_admin_competitions');
     }
 
+    #[Route('/rencontres', name: 'app_admin_rencontres')]
+    public function rencontres(
+        RencontreRepository $rencontreRepository
+    ): Response {
+        $rencontres = $rencontreRepository->findAll();
+
+        return $this->render('admin/rencontres.html.twig', [
+            'rencontres' => $rencontres,
+        ]);
+    }
+    #[Route('/rencontres/ajouter', name: 'app_admin_rencontre_ajouter')]
+    public function ajouterRencontre(
+        Request $request,
+        EntityManagerInterface $entityManager
+    ): Response {
+        $rencontre = new Rencontre();
+
+        $form = $this->createForm(RencontreType::class, $rencontre);
+        $form->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            $entityManager->persist($rencontre);
+            $entityManager->flush();
+
+            $this->addFlash('success', 'La rencontre a été créée avec succès.');
+
+            return $this->redirectToRoute('app_admin_rencontres');
+        }
+
+        return $this->render('admin/ajouter_rencontre.html.twig', [
+            'form' => $form,
+        ]);
+    }
+    #[Route('/rencontres/{id}/modifier', name: 'app_admin_rencontre_modifier')]
+    public function modifierRencontre(
+        Rencontre $rencontre,
+        Request $request,
+        EntityManagerInterface $entityManager
+    ): Response {
+        $form = $this->createForm(RencontreType::class, $rencontre);
+        $form->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            $entityManager->flush();
+
+            $this->addFlash('success', 'La rencontre a été modifiée avec succès.');
+
+            return $this->redirectToRoute('app_admin_rencontres');
+        }
+
+        return $this->render('admin/modifier_rencontre.html.twig', [
+            'form' => $form,
+            'rencontre' => $rencontre,
+        ]);
+    }
+    #[Route('/rencontres/{id}/supprimer', name: 'app_admin_rencontre_supprimer', methods: ['POST'])]
+    public function supprimerRencontre(
+        Rencontre $rencontre,
+        Request $request,
+        EntityManagerInterface $entityManager
+    ): RedirectResponse {
+        if (!$this->isCsrfTokenValid(
+            'supprimer_rencontre_' . $rencontre->getId(),
+            $request->request->get('_token')
+        )) {
+            throw $this->createAccessDeniedException('Jeton CSRF invalide.');
+        }
+
+        if (!$rencontre->getPerformances()->isEmpty()) {
+            $this->addFlash(
+                'error',
+                'Impossible de supprimer cette rencontre : des performances y sont associées.'
+            );
+
+            return $this->redirectToRoute('app_admin_rencontres');
+        }
+
+        $entityManager->remove($rencontre);
+        $entityManager->flush();
+
+        $this->addFlash('success', 'La rencontre a été supprimée avec succès.');
+
+        return $this->redirectToRoute('app_admin_rencontres');
+    }
 }

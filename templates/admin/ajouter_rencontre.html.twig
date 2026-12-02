@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ajouter une rencontre - M2L Basket</title>
+</head>
+<body>
+
+    <h1>Ajouter une rencontre</h1>
+
+    <p>
+        <a href="{{ path('app_admin_rencontres') }}">
+            Retour à la liste des rencontres
+        </a>
+    </p>
+
+    {{ form_start(form) }}
+
+        {{ form_row(form.dateMatch) }}
+        {{ form_row(form.lieu) }}
+        {{ form_row(form.scoreDomicile) }}
+        {{ form_row(form.scoreExterieur) }}
+        {{ form_row(form.competition) }}
+        {{ form_row(form.equipeDomicile) }}
+        {{ form_row(form.equipeExterieure) }}
+        {{ form_row(form.submit) }}
+
+    {{ form_end(form) }}
+
+</body>
+</html>

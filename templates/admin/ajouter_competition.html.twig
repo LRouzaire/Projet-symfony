@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ajouter une compétition - M2L Basket</title>
+</head>
+<body>
+
+    <h1>Ajouter une compétition</h1>
+
+    <p>
+        <a href="{{ path('app_admin_competitions') }}">
+            Retour à la liste des compétitions
+        </a>
+    </p>
+
+    {{ form_start(form) }}
+
+        {{ form_row(form.nom) }}
+        {{ form_row(form.dateDebut) }}
+        {{ form_row(form.dateFin) }}
+        {{ form_row(form.lieu) }}
+        {{ form_row(form.submit) }}
+
+    {{ form_end(form) }}
+
+</body>
+</html>

@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestion des rencontres - M2L Basket</title>
+</head>
+<body>
+
+    <h1>Gestion des rencontres</h1>
+
+    <p>
+        <a href="{{ path('app_admin') }}">Retour au tableau de bord</a>
+    </p>
+
+    <p>
+        <a href="{{ path('app_admin_rencontre_ajouter') }}">
+            Ajouter une rencontre
+        </a>
+    </p>
+
+    {% for message in app.flashes('success') %}
+        <p>{{ message }}</p>
+    {% endfor %}
+
+    {% for message in app.flashes('error') %}
+        <p>{{ message }}</p>
+    {% endfor %}
+
+    {% if rencontres is empty %}
+        <p>Aucune rencontre enregistrée.</p>
+    {% else %}
+        <table border="1">
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Compétition</th>
+                    <th>Équipe à domicile</th>
+                    <th>Score</th>
+                    <th>Équipe extérieure</th>
+                    <th>Lieu</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for rencontre in rencontres %}
+                    <tr>
+                        <td>{{ rencontre.dateMatch|date('d/m/Y') }}</td>
+
+                        <td>{{ rencontre.competition.nom }}</td>
+
+                        <td>{{ rencontre.equipeDomicile.nom }}</td>
+
+                        <td>
+                            {% if rencontre.scoreDomicile is not null
+                                and rencontre.scoreExterieur is not null %}
+                                {{ rencontre.scoreDomicile }}
+                                -
+                                {{ rencontre.scoreExterieur }}
+                            {% else %}
+                                À jouer
+                            {% endif %}
+                        </td>
+
+                        <td>{{ rencontre.equipeExterieure.nom }}</td>
+
+                        <td>{{ rencontre.lieu }}</td>
+
+                        <td>
+                            <a href="{{ path('app_admin_rencontre_modifier', {
+                                id: rencontre.id
+                            }) }}">
+                                Modifier
+                            </a>
+
+                            <form method="post"
+                                  action="{{ path('app_admin_rencontre_supprimer', {
+                                      id: rencontre.id
+                                  }) }}"
+                                  onsubmit="return confirm('Voulez-vous vraiment supprimer cette rencontre ?');">
+
+                                <input
+                                    type="hidden"
+                                    name="_token"
+                                    value="{{ csrf_token('supprimer_rencontre_' ~ rencontre.id) }}"
+                                >
+
+                                <button type="submit">Supprimer</button>
+                            </form>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% endif %}
+
+</body>
+</html>
