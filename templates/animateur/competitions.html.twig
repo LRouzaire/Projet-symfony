@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Inscriptions aux compétitions</title>
+</head>
+<body>
+
+    <h1>Inscriptions aux compétitions</h1>
+
+    <p>
+        <a href="{{ path('app_animateur') }}">Retour au tableau de bord</a>
+    </p>
+
+    {% for message in app.flashes('success') %}
+        <p style="color: green;">{{ message }}</p>
+    {% endfor %}
+
+    {% for message in app.flashes('warning') %}
+        <p style="color: orange;">{{ message }}</p>
+    {% endfor %}
+
+    <h2>Inscrire une équipe</h2>
+
+    {{ form_start(form) }}
+        {{ form_row(form.competition) }}
+        {{ form_row(form.equipe) }}
+        {{ form_row(form.submit) }}
+    {{ form_end(form) }}
+
+    <hr>
+
+    <h2>Compétitions et équipes inscrites</h2>
+
+    {% for competition in competitions %}
+        <h3>{{ competition.nom }}</h3>
+
+        <p>
+            Date de début : {{ competition.dateDebut|date('d/m/Y') }}
+        </p>
+
+        {% if competition.dateFin %}
+            <p>
+                Date de fin : {{ competition.dateFin|date('d/m/Y') }}
+            </p>
+        {% endif %}
+
+        <p>Équipes inscrites :</p>
+
+        {% if competition.equipes|length > 0 %}
+            <ul>
+                {% for equipe in competition.equipes %}
+                    <li>{{ equipe.nom }}</li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p>Aucune équipe inscrite pour le moment.</p>
+        {% endif %}
+
+    {% else %}
+        <p>Aucune compétition enregistrée.</p>
+    {% endfor %}
+
+</body>
+</html>

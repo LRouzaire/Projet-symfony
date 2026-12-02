@@ -2,12 +2,15 @@
 
 namespace App\Controller;
 
+use App\Entity\Competition;
+use App\Form\InscriptionCompetitionType;
+use App\Repository\CompetitionRepository;
+use Doctrine\ORM\EntityManagerInterface;
 use App\Entity\Entrainement;
 use App\Entity\Entraineur;
 use App\Form\EntrainementAnimateurType;
 use App\Repository\EntrainementRepository;
 use App\Repository\EntraineurRepository;
-use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -187,5 +190,58 @@ class AnimateurController extends AbstractController
             'equipes' => $equipes,
         ]);
     }
+    #[Route('/competitions', name: 'app_animateur_competitions')]
+    public function competitions(
+        CompetitionRepository $competitionRepository,
+        EntraineurRepository $entraineurRepository
+    ): Response {
+        $entraineur = $this->getEntraineurConnecte($entraineurRepository);
+
+        $form = $this->createForm(InscriptionCompetitionType::class, null, [
+            'entraineur' => $entraineur,
+            'action' => $this->generateUrl('app_animateur_competition_inscrire'),
+            'method' => 'POST',
+        ]);
+
+        return $this->render('animateur/competitions.html.twig', [
+            'competitions' => $competitionRepository->findBy([], [
+            'dateDebut' => 'ASC'
+        ]),
+            'form' => $form->createView(),
+        ]);
+    }
+
+#[Route('/competitions/inscrire', name: 'app_animateur_competition_inscrire', methods: ['POST'])]
+public function inscrireCompetition(
+    Request $request,
+    EntraineurRepository $entraineurRepository,
+    EntityManagerInterface $entityManager
+): Response {
+    $entraineur = $this->getEntraineurConnecte($entraineurRepository);
+
+    $form = $this->createForm(InscriptionCompetitionType::class, null, [
+        'entraineur' => $entraineur,
+    ]);
+
+    $form->handleRequest($request);
+
+    if ($form->isSubmitted() && $form->isValid()) {
+        $competition = $form->get('competition')->getData();
+        $equipe = $form->get('equipe')->getData();
+
+        if ($competition->getEquipes()->contains($equipe)) {
+            $this->addFlash('warning', 'Cette équipe est déjà inscrite à cette compétition.');
+        } else {
+            $competition->addEquipe($equipe);
+            $entityManager->flush();
+
+            $this->addFlash('success', 'L’équipe a bien été inscrite à la compétition.');
+        }
+    }
+
+    return $this->redirectToRoute('app_animateur_competitions');
+}
 
 }
+
+
