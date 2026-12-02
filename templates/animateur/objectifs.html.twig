@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Objectifs sportifs</title>
+</head>
+<body>
+
+    <h1>Gestion des objectifs sportifs</h1>
+
+    <a href="{{ path('app_animateur') }}">Retour au tableau de bord</a>
+
+    <p>
+        <a href="{{ path('app_animateur_objectif_ajouter') }}">
+            Ajouter un objectif
+        </a>
+    </p>
+
+    {% for message in app.flashes('success') %}
+        <p style="color: green;">{{ message }}</p>
+    {% endfor %}
+
+    <h2>Liste des objectifs</h2>
+
+    {% for objectif in objectifs %}
+        <hr>
+
+        <h3>
+            {{ objectif.joueur.utilisateur.prenom }}
+            {{ objectif.joueur.utilisateur.nom }}
+        </h3>
+
+        <p>Équipe : {{ objectif.joueur.equipe.nom }}</p>
+        <p>Description : {{ objectif.description }}</p>
+        <p>Date de création : {{ objectif.dateCreation|date('d/m/Y') }}</p>
+
+        {% if objectif.dateEcheance %}
+            <p>Date d'échéance : {{ objectif.dateEcheance|date('d/m/Y') }}</p>
+        {% endif %}
+
+        <p>Statut : {{ objectif.statut }}</p>
+
+        <a href="{{ path('app_animateur_objectif_modifier', {
+            id: objectif.id
+        }) }}">Modifier</a>
+
+        <form method="post"
+              action="{{ path('app_animateur_objectif_supprimer', {
+                  id: objectif.id
+              }) }}"
+              onsubmit="return confirm('Supprimer cet objectif ?');">
+
+            <input type="hidden"
+                   name="_token"
+                   value="{{ csrf_token('supprimer_objectif_' ~ objectif.id) }}">
+
+            <button type="submit">Supprimer</button>
+        </form>
+
+    {% else %}
+        <p>Aucun objectif sportif enregistré.</p>
+    {% endfor %}
+
+</body>
+</html>

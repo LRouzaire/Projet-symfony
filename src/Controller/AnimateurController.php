@@ -2,6 +2,10 @@
 
 namespace App\Controller;
 
+use App\Entity\Objectif;
+use App\Entity\Joueur;
+use App\Form\ObjectifType;
+use App\Repository\ObjectifRepository;
 use App\Entity\Competition;
 use App\Form\InscriptionCompetitionType;
 use App\Repository\CompetitionRepository;
@@ -241,7 +245,110 @@ public function inscrireCompetition(
 
     return $this->redirectToRoute('app_animateur_competitions');
 }
+    #[Route('/objectifs', name: 'app_animateur_objectifs')]
+    public function objectifs(
+        ObjectifRepository $objectifRepository,
+        EntraineurRepository $entraineurRepository
+    ): Response {
+        $entraineur = $this->getEntraineurConnecte($entraineurRepository);
 
+        $objectifs = $objectifRepository->createQueryBuilder('o')
+            ->join('o.joueur', 'j')
+            ->join('j.equipe', 'e')
+            ->join('e.entrainements', 'entrainement')
+            ->where('entrainement.entraineur = :entraineur')
+            ->setParameter('entraineur', $entraineur)
+            ->orderBy('o.dateCreation', 'DESC')
+            ->distinct()
+            ->getQuery()
+            ->getResult();
+
+        return $this->render('animateur/objectifs.html.twig', [
+            'objectifs' => $objectifs,
+        ]);
+    }
+    #[Route('/objectifs/ajouter', name: 'app_animateur_objectif_ajouter')]
+    public function ajouterObjectif(
+        Request $request,
+        EntityManagerInterface $entityManager,
+        EntraineurRepository $entraineurRepository
+    ): Response {
+        $entraineur = $this->getEntraineurConnecte($entraineurRepository);
+
+        $objectif = new Objectif();
+        $objectif->setDateCreation(new \DateTime());
+
+        $form = $this->createForm(ObjectifType::class, $objectif, [
+            'entraineur' => $entraineur,
+        ]);
+
+        $form->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            $entityManager->persist($objectif);
+            $entityManager->flush();
+
+            $this->addFlash('success', 'Objectif ajouté avec succès.');
+
+            return $this->redirectToRoute('app_animateur_objectifs');
+        }
+
+        return $this->render('animateur/ajouter_objectif.html.twig', [
+            'form' => $form,
+        ]);
+    }
+    #[Route('/objectifs/{id}/modifier', name: 'app_animateur_objectif_modifier')]
+    public function modifierObjectif(
+        Objectif $objectif,
+        Request $request,
+        EntityManagerInterface $entityManager,
+        EntraineurRepository $entraineurRepository
+    ): Response {
+        $entraineur = $this->getEntraineurConnecte($entraineurRepository);
+
+        $this->verifierObjectif($objectif, $entraineur);
+
+        $form = $this->createForm(ObjectifType::class, $objectif, [
+            'entraineur' => $entraineur,
+        ]);
+
+        $form->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            $entityManager->flush();
+
+            $this->addFlash('success', 'Objectif modifié avec succès.');
+
+            return $this->redirectToRoute('app_animateur_objectifs');
+        }
+
+        return $this->render('animateur/modifier_objectif.html.twig', [
+            'form' => $form,
+        ]);
+    }
+    #[Route('/objectifs/{id}/supprimer', name: 'app_animateur_objectif_supprimer', methods: ['POST'])]
+    public function supprimerObjectif(
+        Objectif $objectif,
+        Request $request,
+        EntityManagerInterface $entityManager,
+        EntraineurRepository $entraineurRepository
+        ): Response {
+        $entraineur = $this->getEntraineurConnecte($entraineurRepository);
+
+        $this->verifierObjectif($objectif, $entraineur);
+
+        if ($this->isCsrfTokenValid(
+            'supprimer_objectif_' . $objectif->getId(),
+            $request->request->get('_token')
+        )) {
+            $entityManager->remove($objectif);
+            $entityManager->flush();
+
+            $this->addFlash('success', 'Objectif supprimé avec succès.');
+        }
+
+        return $this->redirectToRoute('app_animateur_objectifs');
+    }    
 }
 
 
