@@ -1,31 +1,120 @@
+{% extends 'base.html.twig' %}
 
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Administration - M2L Basket</title>
-</head>
-<body>
+{% block title %}Administration - M2L Basket{% endblock %}
 
-    <h1>Tableau de bord - M2L Basket</h1>
+{% block body %}
+<div class="dashboard">
 
-    <p>Bienvenue dans votre espace administrateur.</p>
+    <aside class="sidebar">
+        <div class="sidebar-logo">
+            <span>M2L</span> BASKET
+        </div>
 
-    <nav>
-        <ul>
-            <li><a href="{{ path('app_admin_joueurs') }}">Gestion des joueurs</a></li>
-            <li><a href="{{ path('app_admin_entraineurs') }}">Gestion des entraîneurs</a></li>
-            <li><a href="{{ path('app_admin_equipes') }}">Gestion des équipes</a></li>
-            <li><a href="{{ path('app_admin_entrainements') }}">Gestion des entraînements</a></li>
-            <li><a href="{{ path('app_admin_competitions') }}">Gestion des compétitions</a></li>
-            <li><a href="{{ path('app_admin_rencontres') }}">Gestion des rencontres</a></li>
-        </ul>
-    </nav>
+        <p class="sidebar-label">MENU PRINCIPAL</p>
 
-    <p>
-        <a href="{{ path('app_logout') }}">Se déconnecter</a>
-    </p>
+        <nav class="sidebar-nav">
+            <a href="{{ path('app_admin') }}" class="active">
+                <span>⌂</span> Tableau de bord
+            </a>
+            <a href="{{ path('app_admin_joueurs') }}">
+                <span>♟</span> Joueurs
+            </a>
+            <a href="{{ path('app_admin_entraineurs') }}">
+                <span>◎</span> Entraîneurs
+            </a>
+            <a href="{{ path('app_admin_equipes') }}">
+                <span>♜</span> Équipes
+            </a>
+            <a href="{{ path('app_admin_entrainements') }}">
+                <span>◷</span> Entraînements
+            </a>
+            <a href="{{ path('app_admin_competitions') }}">
+                <span>🏆</span> Compétitions
+            </a>
+            <a href="{{ path('app_admin_rencontres') }}">
+                <span>⚑</span> Rencontres
+            </a>
+        </nav>
 
-</body>
-</html>
+        <div class="sidebar-bottom">
+            <a href="{{ path('app_logout') }}" class="logout-link">
+                <span>↪</span> Se déconnecter
+            </a>
+        </div>
+    </aside>
+
+    <main class="dashboard-content">
+        <header class="dashboard-header">
+            <div>
+                <p class="text-muted">ESPACE ADMINISTRATEUR</p>
+                <h1>Tableau de bord</h1>
+                <p class="welcome-text">
+                    Bienvenue dans votre espace administrateur.
+                </p>
+            </div>
+
+            <div class="admin-badge">
+                <span class="status-dot"></span>
+                Administrateur
+            </div>
+        </header>
+
+        <section class="dashboard-section">
+            <div class="section-heading">
+                <div>
+                    <h2>Gestion du club</h2>
+                    <p class="text-muted">
+                        Accédez rapidement aux différentes fonctionnalités.
+                    </p>
+                </div>
+            </div>
+
+            <div class="dashboard-grid">
+
+                <a href="{{ path('app_admin_joueurs') }}" class="dashboard-card">
+                    <div class="card-icon">♟</div>
+                    <h3>Joueurs</h3>
+                    <p>Gérer les adhérents et leurs informations.</p>
+                    <span class="card-link">Accéder à la gestion →</span>
+                </a>
+
+                <a href="{{ path('app_admin_entraineurs') }}" class="dashboard-card">
+                    <div class="card-icon">◎</div>
+                    <h3>Entraîneurs</h3>
+                    <p>Gérer les entraîneurs du club.</p>
+                    <span class="card-link">Accéder à la gestion →</span>
+                </a>
+
+                <a href="{{ path('app_admin_equipes') }}" class="dashboard-card">
+                    <div class="card-icon">♜</div>
+                    <h3>Équipes</h3>
+                    <p>Gérer les équipes et leur composition.</p>
+                    <span class="card-link">Accéder à la gestion →</span>
+                </a>
+
+                <a href="{{ path('app_admin_entrainements') }}" class="dashboard-card">
+                    <div class="card-icon">◷</div>
+                    <h3>Entraînements</h3>
+                    <p>Consulter et organiser les entraînements.</p>
+                    <span class="card-link">Accéder à la gestion →</span>
+                </a>
+
+                <a href="{{ path('app_admin_competitions') }}" class="dashboard-card">
+                    <div class="card-icon">🏆</div>
+                    <h3>Compétitions</h3>
+                    <p>Gérer les compétitions du club.</p>
+                    <span class="card-link">Accéder à la gestion →</span>
+                </a>
+
+                <a href="{{ path('app_admin_rencontres') }}" class="dashboard-card">
+                    <div class="card-icon">⚑</div>
+                    <h3>Rencontres</h3>
+                    <p>Gérer les matchs et leurs informations.</p>
+                    <span class="card-link">Accéder à la gestion →</span>
+                </a>
+
+            </div>
+        </section>
+    </main>
+</div>
+{% endblock %}
