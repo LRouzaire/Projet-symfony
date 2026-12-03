@@ -1,82 +1,176 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Gestion des compétitions - M2L Basket</title>
-</head>
-<body>
+{% extends 'base.html.twig' %}
 
-    <h1>Gestion des compétitions</h1>
+{% block title %}Gestion des compétitions - M2L Basket{% endblock %}
 
-    <p>
-        <a href="{{ path('app_admin') }}">Retour au tableau de bord</a>
-    </p>
+{% block body %}
 
-    <p>
-        <a href="{{ path('app_admin_competition_ajouter') }}">
-            Ajouter une compétition
-        </a>
-    </p>
+<div class="dashboard">
 
-    {% for message in app.flashes('success') %}
-        <p>{{ message }}</p>
-    {% endfor %}
+    {# Barre latérale #}
+    <aside class="sidebar">
 
-    {% for message in app.flashes('error') %}
-        <p>{{ message }}</p>
-    {% endfor %}
+        <div class="sidebar-logo">
+            <span>M2L</span> BASKET
+        </div>
 
-    {% if competitions is empty %}
-        <p>Aucune compétition enregistrée.</p>
-    {% else %}
-        <table border="1">
-            <thead>
-                <tr>
-                    <th>Nom</th>
-                    <th>Date de début</th>
-                    <th>Date de fin</th>
-                    <th>Lieu</th>
-                    <th>Actions</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for competition in competitions %}
-                    <tr>
-                        <td>{{ competition.nom }}</td>
-                        <td>{{ competition.dateDebut|date('d/m/Y') }}</td>
-                        <td>
-                            {% if competition.dateFin %}
-                                {{ competition.dateFin|date('d/m/Y') }}
-                            {% else %}
-                                Non renseignée
-                            {% endif %}
-                        </td>
-                        <td>{{ competition.lieu ?: 'Non renseigné' }}</td>
-                        <td>
-                            <a href="{{ path('app_admin_competition_modifier', {
-                                id: competition.id
-                            }) }}">
-                                Modifier
-                            </a>
+        <p class="sidebar-label">MENU PRINCIPAL</p>
 
-                            <form method="post"
-                                  action="{{ path('app_admin_competition_supprimer', {
-                                      id: competition.id
-                                  }) }}"
-                                  onsubmit="return confirm('Voulez-vous vraiment supprimer cette compétition ?');">
+        <nav class="sidebar-nav">
+            <a href="{{ path('app_admin') }}">Tableau de bord</a>
+            <a href="{{ path('app_admin_joueurs') }}">Joueurs</a>
+            <a href="{{ path('app_admin_entraineurs') }}">Entraîneurs</a>
+            <a href="{{ path('app_admin_equipes') }}">Équipes</a>
+            <a href="{{ path('app_admin_entrainements') }}">Entraînements</a>
+            <a href="{{ path('app_admin_competitions') }}" class="active">Compétitions</a>
+            <a href="{{ path('app_admin_rencontres') }}">Rencontres</a>
+        </nav>
 
-                                <input type="hidden" name="_token"
-                                       value="{{ csrf_token('supprimer_competition_' ~ competition.id) }}">
+        <div class="sidebar-bottom">
+            <a href="{{ path('app_logout') }}" class="logout-link">
+                Déconnexion
+            </a>
+        </div>
 
-                                <button type="submit">Supprimer</button>
-                            </form>
-                        </td>
-                    </tr>
-                {% endfor %}
-            </tbody>
-        </table>
-    {% endif %}
+    </aside>
 
-</body>
-</html>
+    {# Contenu principal #}
+    <main class="dashboard-content">
+
+        <div class="page-header">
+            <div>
+                <p class="page-eyebrow">ADMINISTRATION</p>
+                <h1>Gestion des compétitions</h1>
+                <p class="page-description">
+                    Consultez et gérez les compétitions auxquelles participe le club.
+                </p>
+            </div>
+
+            <a href="{{ path('app_admin_competition_ajouter') }}" class="btn-primary">
+                + Ajouter une compétition
+            </a>
+        </div>
+
+        {# Messages flash #}
+        {% for message in app.flashes('success') %}
+            <div class="alert-success">
+                {{ message }}
+            </div>
+        {% endfor %}
+
+        {% for message in app.flashes('error') %}
+            <div class="alert-error">
+                {{ message }}
+            </div>
+        {% endfor %}
+
+        <section class="table-section">
+
+            <div class="table-heading">
+                <div>
+                    <h2>Liste des compétitions</h2>
+                    <p>Ensemble des compétitions enregistrées dans le club.</p>
+                </div>
+
+                <span class="table-count">
+                    {{ competitions|length }} compétition(s)
+                </span>
+            </div>
+
+            {% if competitions is empty %}
+
+                <div class="empty-state">
+                    <div class="empty-icon">🏆</div>
+                    <h3>Aucune compétition enregistrée</h3>
+                    <p>Commencez par ajouter une compétition.</p>
+                </div>
+
+            {% else %}
+
+                <div class="table-container">
+                    <table class="data-table">
+
+                        <thead>
+                            <tr>
+                                <th>Nom</th>
+                                <th>Date de début</th>
+                                <th>Date de fin</th>
+                                <th>Lieu</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for competition in competitions %}
+                                <tr>
+
+                                    <td>
+                                        <div class="player-name">
+                                            <div class="player-avatar">🏆</div>
+                                            <strong>{{ competition.nom }}</strong>
+                                        </div>
+                                    </td>
+
+                                    <td>
+                                        <strong>
+                                            {{ competition.dateDebut|date('d/m/Y') }}
+                                        </strong>
+                                    </td>
+
+                                    <td>
+                                        {% if competition.dateFin %}
+                                            {{ competition.dateFin|date('d/m/Y') }}
+                                        {% else %}
+                                            <span class="text-muted">
+                                                Non renseignée
+                                            </span>
+                                        {% endif %}
+                                    </td>
+
+                                    <td>
+                                        {{ competition.lieu ?: 'Non renseigné' }}
+                                    </td>
+
+                                    <td>
+                                        <div class="action-buttons">
+
+                                            <a href="{{ path('app_admin_competition_modifier', {
+                                                id: competition.id
+                                            }) }}" class="btn-edit">
+                                                Modifier
+                                            </a>
+
+                                            <form method="post"
+                                                  action="{{ path('app_admin_competition_supprimer', {
+                                                      id: competition.id
+                                                  }) }}"
+                                                  onsubmit="return confirm('Voulez-vous vraiment supprimer cette compétition ?');">
+
+                                                <input type="hidden"
+                                                       name="_token"
+                                                       value="{{ csrf_token('supprimer_competition_' ~ competition.id) }}">
+
+                                                <button type="submit" class="btn-delete">
+                                                    Supprimer
+                                                </button>
+
+                                            </form>
+
+                                        </div>
+                                    </td>
+
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+
+                    </table>
+                </div>
+
+            {% endif %}
+
+        </section>
+
+    </main>
+
+</div>
+
+{% endblock %}
