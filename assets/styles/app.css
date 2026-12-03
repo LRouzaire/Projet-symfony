@@ -706,3 +706,147 @@ textarea:focus {
         padding: 13px;
     }
 }
+
+/* =========================================
+   FORMULAIRES ADMINISTRATEUR
+========================================= */
+
+.form-card {
+    background: #252529;
+    border: 1px solid #38383E;
+    border-radius: 12px;
+    padding: 30px;
+    max-width: 1000px;
+}
+
+.form-section {
+    margin-bottom: 25px;
+}
+
+.form-section-heading {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 25px;
+}
+
+.form-section-icon {
+    width: 44px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(217, 54, 79, 0.13);
+    border-radius: 10px;
+    font-size: 20px;
+}
+
+.form-section-heading h2 {
+    color: #F4F4F5;
+    font-size: 17px;
+    margin: 0 0 5px;
+}
+
+.form-section-heading p {
+    color: #A1A1AA;
+    font-size: 13px;
+    margin: 0;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px;
+}
+
+.admin-form .mb-3 {
+    margin-bottom: 0;
+}
+
+.admin-form label {
+    display: block;
+    color: #F4F4F5;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 9px;
+}
+
+.admin-form input:not([type="checkbox"]),
+.admin-form select,
+.admin-form textarea {
+    width: 100%;
+    box-sizing: border-box;
+    background: #101012;
+    border: 1px solid #414149;
+    border-radius: 7px;
+    padding: 12px 14px;
+    color: #F4F4F5;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s;
+}
+
+.admin-form input:focus,
+.admin-form select:focus,
+.admin-form textarea:focus {
+    border-color: #D9364F;
+}
+
+.admin-form input::placeholder,
+.admin-form textarea::placeholder {
+    color: #777780;
+}
+
+.form-divider {
+    height: 1px;
+    background: #38383E;
+    margin: 30px 0;
+}
+
+.form-actions {
+    display: flex;
+    justify-content: flex-end;
+    border-top: 1px solid #38383E;
+    padding-top: 25px;
+    margin-top: 25px;
+}
+
+.form-actions button {
+    background: #D9364F;
+    color: #FFFFFF;
+    border: none;
+    border-radius: 7px;
+    padding: 13px 25px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.form-actions button:hover {
+    background: #B92B41;
+}
+
+.admin-form .form-error-message {
+    color: #F87171;
+    font-size: 12px;
+    margin-top: 6px;
+}
+
+@media (max-width: 700px) {
+    .form-card {
+        padding: 20px;
+    }
+
+    .form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .form-actions {
+        justify-content: stretch;
+    }
+
+    .form-actions button {
+        width: 100%;
+    }
+}
