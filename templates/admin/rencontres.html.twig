@@ -1,99 +1,194 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Gestion des rencontres - M2L Basket</title>
-</head>
-<body>
+{% extends 'base.html.twig' %}
 
-    <h1>Gestion des rencontres</h1>
+{% block title %}Gestion des rencontres - M2L Basket{% endblock %}
 
-    <p>
-        <a href="{{ path('app_admin') }}">Retour au tableau de bord</a>
-    </p>
+{% block body %}
 
-    <p>
-        <a href="{{ path('app_admin_rencontre_ajouter') }}">
-            Ajouter une rencontre
-        </a>
-    </p>
+<div class="dashboard">
 
-    {% for message in app.flashes('success') %}
-        <p>{{ message }}</p>
-    {% endfor %}
+    {# Barre latérale #}
+    <aside class="sidebar">
 
-    {% for message in app.flashes('error') %}
-        <p>{{ message }}</p>
-    {% endfor %}
+        <div class="sidebar-logo">
+            <span>M2L</span> BASKET
+        </div>
 
-    {% if rencontres is empty %}
-        <p>Aucune rencontre enregistrée.</p>
-    {% else %}
-        <table border="1">
-            <thead>
-                <tr>
-                    <th>Date</th>
-                    <th>Compétition</th>
-                    <th>Équipe à domicile</th>
-                    <th>Score</th>
-                    <th>Équipe extérieure</th>
-                    <th>Lieu</th>
-                    <th>Actions</th>
-                </tr>
-            </thead>
+        <p class="sidebar-label">MENU PRINCIPAL</p>
 
-            <tbody>
-                {% for rencontre in rencontres %}
-                    <tr>
-                        <td>{{ rencontre.dateMatch|date('d/m/Y') }}</td>
+        <nav class="sidebar-nav">
+            <a href="{{ path('app_admin') }}">Tableau de bord</a>
+            <a href="{{ path('app_admin_joueurs') }}">Joueurs</a>
+            <a href="{{ path('app_admin_entraineurs') }}">Entraîneurs</a>
+            <a href="{{ path('app_admin_equipes') }}">Équipes</a>
+            <a href="{{ path('app_admin_entrainements') }}">Entraînements</a>
+            <a href="{{ path('app_admin_competitions') }}">Compétitions</a>
+            <a href="{{ path('app_admin_rencontres') }}" class="active">Rencontres</a>
+        </nav>
 
-                        <td>{{ rencontre.competition.nom }}</td>
+        <div class="sidebar-bottom">
+            <a href="{{ path('app_logout') }}" class="logout-link">
+                Déconnexion
+            </a>
+        </div>
 
-                        <td>{{ rencontre.equipeDomicile.nom }}</td>
+    </aside>
 
-                        <td>
-                            {% if rencontre.scoreDomicile is not null
-                                and rencontre.scoreExterieur is not null %}
-                                {{ rencontre.scoreDomicile }}
-                                -
-                                {{ rencontre.scoreExterieur }}
-                            {% else %}
-                                À jouer
-                            {% endif %}
-                        </td>
+    {# Contenu principal #}
+    <main class="dashboard-content">
 
-                        <td>{{ rencontre.equipeExterieure.nom }}</td>
+        <div class="page-header">
+            <div>
+                <p class="page-eyebrow">ADMINISTRATION</p>
+                <h1>Gestion des rencontres</h1>
+                <p class="page-description">
+                    Consultez et gérez les matchs et leurs résultats.
+                </p>
+            </div>
 
-                        <td>{{ rencontre.lieu }}</td>
+            <a href="{{ path('app_admin_rencontre_ajouter') }}" class="btn-primary">
+                + Ajouter une rencontre
+            </a>
+        </div>
 
-                        <td>
-                            <a href="{{ path('app_admin_rencontre_modifier', {
-                                id: rencontre.id
-                            }) }}">
-                                Modifier
-                            </a>
+        {# Messages flash #}
+        {% for message in app.flashes('success') %}
+            <div class="alert-success">
+                {{ message }}
+            </div>
+        {% endfor %}
 
-                            <form method="post"
-                                  action="{{ path('app_admin_rencontre_supprimer', {
-                                      id: rencontre.id
-                                  }) }}"
-                                  onsubmit="return confirm('Voulez-vous vraiment supprimer cette rencontre ?');">
+        {% for message in app.flashes('error') %}
+            <div class="alert-error">
+                {{ message }}
+            </div>
+        {% endfor %}
 
-                                <input
-                                    type="hidden"
-                                    name="_token"
-                                    value="{{ csrf_token('supprimer_rencontre_' ~ rencontre.id) }}"
-                                >
+        <section class="table-section">
 
-                                <button type="submit">Supprimer</button>
-                            </form>
-                        </td>
-                    </tr>
-                {% endfor %}
-            </tbody>
-        </table>
-    {% endif %}
+            <div class="table-heading">
+                <div>
+                    <h2>Liste des rencontres</h2>
+                    <p>Calendrier et résultats des matchs du club.</p>
+                </div>
 
-</body>
-</html>
+                <span class="table-count">
+                    {{ rencontres|length }} rencontre(s)
+                </span>
+            </div>
+
+            {% if rencontres is empty %}
+
+                <div class="empty-state">
+                    <div class="empty-icon">🏀</div>
+                    <h3>Aucune rencontre enregistrée</h3>
+                    <p>Commencez par ajouter une rencontre.</p>
+                </div>
+
+            {% else %}
+
+                <div class="table-container">
+                    <table class="data-table">
+
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Compétition</th>
+                                <th>Équipe à domicile</th>
+                                <th>Score</th>
+                                <th>Équipe extérieure</th>
+                                <th>Lieu</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for rencontre in rencontres %}
+                                <tr>
+
+                                    <td>
+                                        <strong>
+                                            {{ rencontre.dateMatch|date('d/m/Y') }}
+                                        </strong>
+                                    </td>
+
+                                    <td>
+                                        <span class="team-badge">
+                                            {{ rencontre.competition.nom }}
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        <strong>{{ rencontre.equipeDomicile.nom }}</strong>
+                                    </td>
+
+                                    <td>
+                                        {% if rencontre.scoreDomicile is not null
+                                            and rencontre.scoreExterieur is not null %}
+
+                                            <span class="match-score">
+                                                {{ rencontre.scoreDomicile }}
+                                                -
+                                                {{ rencontre.scoreExterieur }}
+                                            </span>
+
+                                        {% else %}
+
+                                            <span class="match-status">
+                                                À jouer
+                                            </span>
+
+                                        {% endif %}
+                                    </td>
+
+                                    <td>
+                                        <strong>{{ rencontre.equipeExterieure.nom }}</strong>
+                                    </td>
+
+                                    <td>{{ rencontre.lieu }}</td>
+
+                                    <td>
+                                        <div class="action-buttons">
+
+                                            <a href="{{ path('app_admin_rencontre_modifier', {
+                                                id: rencontre.id
+                                            }) }}" class="btn-edit">
+                                                Modifier
+                                            </a>
+
+                                            <form method="post"
+                                                  action="{{ path('app_admin_rencontre_supprimer', {
+                                                      id: rencontre.id
+                                                  }) }}"
+                                                  onsubmit="return confirm('Voulez-vous vraiment supprimer cette rencontre ?');">
+
+                                                <input
+                                                    type="hidden"
+                                                    name="_token"
+                                                    value="{{ csrf_token('supprimer_rencontre_' ~ rencontre.id) }}"
+                                                >
+
+                                                <button type="submit" class="btn-delete">
+                                                    Supprimer
+                                                </button>
+
+                                            </form>
+
+                                        </div>
+                                    </td>
+
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+
+                    </table>
+                </div>
+
+            {% endif %}
+
+        </section>
+
+    </main>
+
+</div>
+
+{% endblock %}
