@@ -1,29 +1,82 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Ajouter une compétition - M2L Basket</title>
-</head>
-<body>
+{% extends 'base.html.twig' %}
 
-    <h1>Ajouter une compétition</h1>
+{% block title %}Ajouter une compétition - M2L Basket{% endblock %}
 
-    <p>
-        <a href="{{ path('app_admin_competitions') }}">
-            Retour à la liste des compétitions
+{% block body %}
+
+<div class="dashboard">
+
+    <aside class="sidebar">
+
+    <div class="sidebar-logo">
+        <h2>M2L <span>Basket</span></h2>
+    </div>
+
+    <p class="sidebar-label">MENU PRINCIPAL</p>
+
+    <nav class="sidebar-nav">
+        <a href="{{ path('app_admin') }}">Tableau de bord</a>
+        <a href="{{ path('app_admin_joueurs') }}">Joueurs</a>
+        <a href="{{ path('app_admin_entraineurs') }}">Entraîneurs</a>
+        <a href="{{ path('app_admin_equipes') }}">Équipes</a>
+        <a href="{{ path('app_admin_entrainements') }}">Entraînements</a>
+        <a href="{{ path('app_admin_competitions') }}" class="active">Compétitions</a>
+        <a href="{{ path('app_admin_rencontres') }}">Rencontres</a>
+    </nav>
+
+    <div class="sidebar-bottom">
+        <a href="{{ path('app_logout') }}" class="logout-link">
+            Déconnexion
         </a>
-    </p>
+    </div>
 
-    {{ form_start(form) }}
+</aside>
 
-        {{ form_row(form.nom) }}
-        {{ form_row(form.dateDebut) }}
-        {{ form_row(form.dateFin) }}
-        {{ form_row(form.lieu) }}
-        {{ form_row(form.submit) }}
+    <main class="dashboard-content">
 
-    {{ form_end(form) }}
+        <header class="page-header">
+            <div>
+                <span class="page-eyebrow">ADMINISTRATION / COMPÉTITIONS</span>
+                <h1>Ajouter une compétition</h1>
+                <p class="page-description">
+                    Enregistrez une nouvelle compétition dans le calendrier du club.
+                </p>
+            </div>
+        </header>
 
-</body>
-</html>
+        <div class="form-card">
+
+            {{ form_start(form, {'attr': {'class': 'admin-form'}}) }}
+
+                <section class="form-section">
+
+                    <div class="form-section-heading">
+                        <div class="form-section-icon">🏆</div>
+                        <div>
+                            <h2>Informations de la compétition</h2>
+                            <p>Renseignez les informations principales de l'événement.</p>
+                        </div>
+                    </div>
+
+                    <div class="form-grid">
+                        {{ form_row(form.nom) }}
+                        {{ form_row(form.lieu) }}
+                        {{ form_row(form.dateDebut) }}
+                        {{ form_row(form.dateFin) }}
+                    </div>
+
+                </section>
+
+                <div class="form-actions">
+                    {{ form_row(form.submit) }}
+                </div>
+
+            {{ form_end(form) }}
+
+        </div>
+
+    </main>
+
+</div>
+
+{% endblock %}
