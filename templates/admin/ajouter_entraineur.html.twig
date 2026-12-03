@@ -1,35 +1,108 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Ajouter un entraîneur - M2L Basket</title>
-</head>
-<body>
+{% extends 'base.html.twig' %}
 
-    <h1>Ajouter un entraîneur</h1>
+{% block title %}Ajouter un entraîneur - M2L Basket{% endblock %}
 
-    <p>
-        <a href="{{ path('app_admin_entraineurs') }}">
-            Retour à la liste des entraîneurs
-        </a>
-    </p>
+{% block body %}
 
-    {{ form_start(form) }}
+<div class="dashboard">
 
-        <h2>Informations du compte</h2>
+    {# Barre latérale #}
+    <aside class="sidebar">
 
-        {{ form_row(form.prenom) }}
-        {{ form_row(form.nom) }}
-        {{ form_row(form.email) }}
-        {{ form_row(form.password) }}
+        <div class="sidebar-logo">
+            <span>M2L</span> BASKET
+        </div>
 
-        <h2>Informations professionnelles</h2>
+        <p class="sidebar-label">MENU PRINCIPAL</p>
 
-        {{ form_row(form.poste) }}
-        {{ form_row(form.submit) }}
+        <nav class="sidebar-nav">
+            <a href="{{ path('app_admin') }}">Tableau de bord</a>
+            <a href="{{ path('app_admin_joueurs') }}">Joueurs</a>
+            <a href="{{ path('app_admin_entraineurs') }}" class="active">Entraîneurs</a>
+            <a href="{{ path('app_admin_equipes') }}">Équipes</a>
+            <a href="{{ path('app_admin_entrainements') }}">Entraînements</a>
+            <a href="{{ path('app_admin_competitions') }}">Compétitions</a>
+            <a href="{{ path('app_admin_rencontres') }}">Rencontres</a>
+        </nav>
 
-    {{ form_end(form) }}
+        <div class="sidebar-bottom">
+            <a href="{{ path('app_logout') }}" class="logout-link">
+                Déconnexion
+            </a>
+        </div>
 
-</body>
-</html>
+    </aside>
+
+    {# Contenu principal #}
+    <main class="dashboard-content">
+
+        <div class="page-header">
+            <div>
+                <p class="page-eyebrow">ADMINISTRATION / ENTRAÎNEURS</p>
+                <h1>Ajouter un entraîneur</h1>
+                <p class="page-description">
+                    Créez un compte et renseignez les informations professionnelles de l'entraîneur.
+                </p>
+            </div>
+
+            <a href="{{ path('app_admin_entraineurs') }}" class="back-link">
+                ← Retour aux entraîneurs
+            </a>
+        </div>
+
+        <section class="form-card">
+
+            {{ form_start(form, {'attr': {'class': 'admin-form'}}) }}
+
+                {# Informations du compte #}
+                <div class="form-section">
+
+                    <div class="form-section-heading">
+                        <span class="form-section-icon">👤</span>
+                        <div>
+                            <h2>Informations du compte</h2>
+                            <p>Informations nécessaires à la connexion de l'entraîneur.</p>
+                        </div>
+                    </div>
+
+                    <div class="form-grid">
+                        {{ form_row(form.prenom) }}
+                        {{ form_row(form.nom) }}
+                        {{ form_row(form.email) }}
+                        {{ form_row(form.password) }}
+                    </div>
+
+                </div>
+
+                <div class="form-divider"></div>
+
+                {# Informations professionnelles #}
+                <div class="form-section">
+
+                    <div class="form-section-heading">
+                        <span class="form-section-icon">🏀</span>
+                        <div>
+                            <h2>Informations professionnelles</h2>
+                            <p>Renseignez le poste occupé par l'entraîneur.</p>
+                        </div>
+                    </div>
+
+                    <div class="form-grid">
+                        {{ form_row(form.poste) }}
+                    </div>
+
+                </div>
+
+                <div class="form-actions">
+                    {{ form_row(form.submit) }}
+                </div>
+
+            {{ form_end(form) }}
+
+        </section>
+
+    </main>
+
+</div>
+
+{% endblock %}
