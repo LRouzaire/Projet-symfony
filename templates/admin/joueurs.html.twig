@@ -1,71 +1,186 @@
+{% extends 'base.html.twig' %}
 
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Gestion des joueurs - M2L Basket</title>
-</head>
-<body>
+{% block title %}Gestion des joueurs - M2L Basket{% endblock %}
 
-    <h1>Gestion des joueurs</h1>
+{% block body %}
+<div class="dashboard">
 
-    <p>
-        <a href="{{ path('app_admin_joueur_ajouter') }}">Ajouter un joueur</a>
-    </p>
+    {# Navigation administrateur #}
+    <aside class="sidebar">
+        <div class="sidebar-logo">
+            <span>M2L</span> BASKET
+        </div>
 
-    <a href="{{ path('app_admin') }}">Retour au tableau de bord</a>
+        <p class="sidebar-label">MENU PRINCIPAL</p>
 
-    <h2>Liste des joueurs</h2>
+        <nav class="sidebar-nav">
+            <a href="{{ path('app_admin') }}">
+                <span>⌂</span> Tableau de bord
+            </a>
+            <a href="{{ path('app_admin_joueurs') }}" class="active">
+                <span>♟</span> Joueurs
+            </a>
+            <a href="{{ path('app_admin_entraineurs') }}">
+                <span>◎</span> Entraîneurs
+            </a>
+            <a href="{{ path('app_admin_equipes') }}">
+                <span>♜</span> Équipes
+            </a>
+            <a href="{{ path('app_admin_entrainements') }}">
+                <span>◷</span> Entraînements
+            </a>
+            <a href="{{ path('app_admin_competitions') }}">
+                <span>🏆</span> Compétitions
+            </a>
+            <a href="{{ path('app_admin_rencontres') }}">
+                <span>⚑</span> Rencontres
+            </a>
+        </nav>
 
-    {% if joueurs is empty %}
-        <p>Aucun joueur n'est actuellement enregistré.</p>
-    {% else %}
-        <table border="1" cellpadding="10">
-            <thead>
-                <tr>
-                    <th>Prénom</th>
-                    <th>Nom</th>
-                    <th>Date de naissance</th>
-                    <th>Numéro de maillot</th>
-                    <th>Poste</th>
-                    <th>Équipe</th>
-                    <th>Actions</th>
-                </tr>
-            </thead>
+        <div class="sidebar-bottom">
+            <a href="{{ path('app_logout') }}" class="logout-link">
+                <span>↪</span> Se déconnecter
+            </a>
+        </div>
+    </aside>
 
-            <tbody>
-                {% for joueur in joueurs %}
-                    <tr>
-                        <td>{{ joueur.utilisateur.prenom }}</td>
-                        <td>{{ joueur.utilisateur.nom }}</td>
-                        <td>{{ joueur.dateNaissance|date('d/m/Y') }}</td>
-                        <td>{{ joueur.numMaillot }}</td>
-                        <td>{{ joueur.poste }}</td>
-                        <td>{{ joueur.equipe.nom }}</td>
-                       
-    <td>
-        <a href="{{ path('app_admin_joueur_modifier', {id: joueur.id}) }}">
-            Modifier
+    {# Contenu de la page #}
+    <main class="dashboard-content">
+
+        <header class="page-header">
+            <div>
+                <p class="page-eyebrow">ADMINISTRATION / ADHÉRENTS</p>
+                <h1>Gestion des joueurs</h1>
+                <p class="page-description">
+                    Consultez et gérez les joueurs inscrits dans le club.
+                </p>
+            </div>
+
+            <a href="{{ path('app_admin_joueur_ajouter') }}"
+               class="btn-primary">
+                + Ajouter un joueur
+            </a>
+        </header>
+
+        <section class="table-section">
+
+            <div class="table-heading">
+                <div>
+                    <h2>Liste des joueurs</h2>
+                    <p class="text-muted">
+                        Retrouvez ici les informations de vos adhérents.
+                    </p>
+                </div>
+
+                <span class="table-count">
+                    {{ joueurs|length }} joueur(s)
+                </span>
+            </div>
+
+            {% if joueurs is empty %}
+
+                <div class="empty-state">
+                    <div class="empty-icon">♟</div>
+                    <h3>Aucun joueur enregistré</h3>
+                    <p>
+                        Vous n'avez pas encore ajouté de joueur dans le club.
+                    </p>
+                    <a href="{{ path('app_admin_joueur_ajouter') }}"
+                       class="btn-primary">
+                        Ajouter le premier joueur
+                    </a>
+                </div>
+
+            {% else %}
+
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Joueur</th>
+                                <th>Date de naissance</th>
+                                <th>Maillot</th>
+                                <th>Poste</th>
+                                <th>Équipe</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for joueur in joueurs %}
+                                <tr>
+                                    <td>
+                                        <div class="player-name">
+                                            <div class="player-avatar">
+                                                {{ joueur.utilisateur.prenom|first|upper }}{{ joueur.utilisateur.nom|first|upper }}
+                                            </div>
+
+                                            <div>
+                                                <strong>
+                                                    {{ joueur.utilisateur.prenom }}
+                                                    {{ joueur.utilisateur.nom }}
+                                                </strong>
+                                                <span>Adhérent</span>
+                                            </div>
+                                        </div>
+                                    </td>
+
+                                    <td>
+                                        {{ joueur.dateNaissance|date('d/m/Y') }}
+                                    </td>
+
+                                    <td>
+                                        <span class="jersey-number">
+                                            #{{ joueur.numMaillot }}
+                                        </span>
+                                    </td>
+
+                                    <td>{{ joueur.poste }}</td>
+
+                                    <td>
+                                        <span class="team-badge">
+                                            {{ joueur.equipe.nom }}
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        <div class="action-buttons">
+
+                                            <a href="{{ path('app_admin_joueur_modifier', {id: joueur.id}) }}"
+                                               class="btn-edit">
+                                                Modifier
+                                            </a>
+
+                                            <form method="post"
+                                                  action="{{ path('app_admin_joueur_supprimer', {id: joueur.id}) }}"
+                                                  onsubmit="return confirm('Voulez-vous vraiment supprimer ce joueur ?');">
+
+                                                <input type="hidden"
+                                                       name="_token"
+                                                       value="{{ csrf_token('supprimer_joueur_' ~ joueur.id) }}">
+
+                                                <button type="submit"
+                                                        class="btn-delete">
+                                                    Supprimer
+                                                </button>
+                                            </form>
+
+                                        </div>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+            {% endif %}
+
+        </section>
+
+        <a href="{{ path('app_admin') }}" class="back-link">
+            ← Retour au tableau de bord
         </a>
 
-        <form method="post"
-            action="{{ path('app_admin_joueur_supprimer', {id: joueur.id}) }}"
-            onsubmit="return confirm('Voulez-vous vraiment supprimer ce joueur ?');">
-
-            <input type="hidden"
-                name="_token"
-                   value="{{ csrf_token('supprimer_joueur_' ~ joueur.id) }}">
-
-            <button type="submit">Supprimer</button>
-        </form>
-    </td>
-
-                    </tr>
-                {% endfor %}
-            </tbody>
-        </table>
-    {% endif %}
-
-</body>
-</html>
+    </main>
+</div>
+{% endblock %}
