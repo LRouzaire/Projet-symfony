@@ -1,42 +1,109 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Modifier un joueur - M2L Basket</title>
-</head>
-<body>
+{% extends 'base.html.twig' %}
 
-    <h1>Modifier le joueur {{ joueur.utilisateur.prenom }} {{ joueur.utilisateur.nom }}</h1>
+{% block title %}Modifier un joueur - M2L Basket{% endblock %}
 
-    <p>
-        <a href="{{ path('app_admin_joueurs') }}">Retour à la liste des joueurs</a>
-    </p>
+{% block body %}
 
-    <h2>Informations du compte</h2>
+<div class="dashboard">
 
-    {{ form_start(form) }}
+    <aside class="sidebar">
 
-        {{ form_row(form.prenom) }}
-        {{ form_row(form.nom) }}
-        {{ form_row(form.email) }}
+        <div class="sidebar-logo">
+            <h2>M2L <span>Basket</span></h2>
+        </div>
 
-        <p>
-            Laisse le champ mot de passe vide pour conserver le mot de passe actuel.
-        </p>
+        <p class="sidebar-label">MENU PRINCIPAL</p>
 
-        {{ form_row(form.password) }}
+        <nav class="sidebar-nav">
+            <a href="{{ path('app_admin') }}">Tableau de bord</a>
+            <a href="{{ path('app_admin_joueurs') }}" class="active">Joueurs</a>
+            <a href="{{ path('app_admin_entraineurs') }}">Entraîneurs</a>
+            <a href="{{ path('app_admin_equipes') }}">Équipes</a>
+            <a href="{{ path('app_admin_entrainements') }}">Entraînements</a>
+            <a href="{{ path('app_admin_competitions') }}">Compétitions</a>
+            <a href="{{ path('app_admin_rencontres') }}">Rencontres</a>
+        </nav>
 
-    <h2>Informations sportives</h2>
+        <div class="sidebar-bottom">
+            <a href="{{ path('app_logout') }}" class="logout-link">
+                Déconnexion
+            </a>
+        </div>
 
-        {{ form_row(form.dateNaissance) }}
-        {{ form_row(form.numMaillot) }}
-        {{ form_row(form.poste) }}
-        {{ form_row(form.equipe) }}
+    </aside>
 
-        {{ form_row(form.submit) }}
+    <main class="dashboard-content">
 
-    {{ form_end(form) }}
+        <header class="page-header">
+            <div>
+                <span class="page-eyebrow">ADMINISTRATION / JOUEURS</span>
+                <h1>Modifier un joueur</h1>
+                <p class="page-description">
+                    Modification du profil de {{ joueur.utilisateur.prenom }} {{ joueur.utilisateur.nom }}.
+                </p>
+            </div>
+        </header>
 
-</body>
-</html>
+        <div class="form-card">
+
+            {{ form_start(form, {'attr': {'class': 'admin-form'}}) }}
+
+                <section class="form-section">
+
+                    <div class="form-section-heading">
+                        <div class="form-section-icon">👤</div>
+                        <div>
+                            <h2>Informations du compte</h2>
+                            <p>Modifiez les informations personnelles et de connexion du joueur.</p>
+                        </div>
+                    </div>
+
+                    <div class="form-grid">
+                        {{ form_row(form.prenom) }}
+                        {{ form_row(form.nom) }}
+                        {{ form_row(form.email) }}
+                    </div>
+
+                    <div style="margin-top: 20px;">
+                        <p class="text-muted">
+                            Laissez le champ mot de passe vide pour conserver le mot de passe actuel.
+                        </p>
+                        {{ form_row(form.password) }}
+                    </div>
+
+                </section>
+
+                <div class="form-divider"></div>
+
+                <section class="form-section">
+
+                    <div class="form-section-heading">
+                        <div class="form-section-icon">🏀</div>
+                        <div>
+                            <h2>Informations sportives</h2>
+                            <p>Modifiez les informations liées à l'activité sportive du joueur.</p>
+                        </div>
+                    </div>
+
+                    <div class="form-grid">
+                        {{ form_row(form.dateNaissance) }}
+                        {{ form_row(form.numMaillot) }}
+                        {{ form_row(form.poste) }}
+                        {{ form_row(form.equipe) }}
+                    </div>
+
+                </section>
+
+                <div class="form-actions">
+                    {{ form_row(form.submit) }}
+                </div>
+
+            {{ form_end(form) }}
+
+        </div>
+
+    </main>
+
+</div>
+
+{% endblock %}
