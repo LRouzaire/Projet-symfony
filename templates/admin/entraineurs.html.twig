@@ -1,68 +1,174 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Gestion des entraîneurs - M2L Basket</title>
-</head>
-<body>
+{% extends 'base.html.twig' %}
 
-    <h1>Gestion des entraîneurs</h1>
-    <p>
-        <a href="{{ path('app_admin_entraineur_ajouter') }}">
-            Ajouter un entraîneur
+{% block title %}Gestion des entraîneurs - M2L Basket{% endblock %}
+
+{% block body %}
+<div class="dashboard">
+
+    {# Navigation administrateur #}
+    <aside class="sidebar">
+        <div class="sidebar-logo">
+            <span>M2L</span> BASKET
+        </div>
+
+        <p class="sidebar-label">MENU PRINCIPAL</p>
+
+        <nav class="sidebar-nav">
+            <a href="{{ path('app_admin') }}">
+                <span>⌂</span> Tableau de bord
+            </a>
+            <a href="{{ path('app_admin_joueurs') }}">
+                <span>♟</span> Joueurs
+            </a>
+            <a href="{{ path('app_admin_entraineurs') }}" class="active">
+                <span>◎</span> Entraîneurs
+            </a>
+            <a href="{{ path('app_admin_equipes') }}">
+                <span>♜</span> Équipes
+            </a>
+            <a href="{{ path('app_admin_entrainements') }}">
+                <span>◷</span> Entraînements
+            </a>
+            <a href="{{ path('app_admin_competitions') }}">
+                <span>🏆</span> Compétitions
+            </a>
+            <a href="{{ path('app_admin_rencontres') }}">
+                <span>⚑</span> Rencontres
+            </a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <a href="{{ path('app_logout') }}" class="logout-link">
+                <span>↪</span> Se déconnecter
+            </a>
+        </div>
+    </aside>
+
+    <main class="dashboard-content">
+
+        {# En-tête de la page #}
+        <header class="page-header">
+            <div>
+                <p class="page-eyebrow">ADMINISTRATION / ENCADREMENT</p>
+                <h1>Gestion des entraîneurs</h1>
+                <p class="page-description">
+                    Consultez et gérez les entraîneurs du club.
+                </p>
+            </div>
+
+            <a href="{{ path('app_admin_entraineur_ajouter') }}"
+               class="btn-primary">
+                + Ajouter un entraîneur
+            </a>
+        </header>
+
+        <section class="table-section">
+
+            <div class="table-heading">
+                <div>
+                    <h2>Liste des entraîneurs</h2>
+                    <p class="text-muted">
+                        Retrouvez les informations de votre encadrement sportif.
+                    </p>
+                </div>
+
+                <span class="table-count">
+                    {{ entraineurs|length }} entraîneur(s)
+                </span>
+            </div>
+
+            {% if entraineurs is empty %}
+
+                <div class="empty-state">
+                    <div class="empty-icon">◎</div>
+                    <h3>Aucun entraîneur enregistré</h3>
+                    <p>
+                        Aucun entraîneur n'est actuellement enregistré dans le club.
+                    </p>
+                    <a href="{{ path('app_admin_entraineur_ajouter') }}"
+                       class="btn-primary">
+                        Ajouter le premier entraîneur
+                    </a>
+                </div>
+
+            {% else %}
+
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Entraîneur</th>
+                                <th>Adresse e-mail</th>
+                                <th>Poste</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for entraineur in entraineurs %}
+                                <tr>
+                                    <td>
+                                        <div class="player-name">
+                                            <div class="player-avatar">
+                                                {{ entraineur.utilisateur.prenom|first|upper }}{{ entraineur.utilisateur.nom|first|upper }}
+                                            </div>
+
+                                            <div>
+                                                <strong>
+                                                    {{ entraineur.utilisateur.prenom }}
+                                                    {{ entraineur.utilisateur.nom }}
+                                                </strong>
+                                                <span>Encadrement sportif</span>
+                                            </div>
+                                        </div>
+                                    </td>
+
+                                    <td>{{ entraineur.utilisateur.email }}</td>
+
+                                    <td>
+                                        <span class="team-badge">
+                                            {{ entraineur.poste }}
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        <div class="action-buttons">
+
+                                            <a href="{{ path('app_admin_entraineur_modifier', {id: entraineur.id}) }}"
+                                               class="btn-edit">
+                                                Modifier
+                                            </a>
+
+                                            <form method="post"
+                                                  action="{{ path('app_admin_entraineur_supprimer', {id: entraineur.id}) }}"
+                                                  onsubmit="return confirm('Voulez-vous vraiment supprimer cet entraîneur ?');">
+
+                                                <input type="hidden"
+                                                       name="_token"
+                                                       value="{{ csrf_token('supprimer_entraineur_' ~ entraineur.id) }}">
+
+                                                <button type="submit"
+                                                        class="btn-delete">
+                                                    Supprimer
+                                                </button>
+                                            </form>
+
+                                        </div>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+            {% endif %}
+
+        </section>
+
+        <a href="{{ path('app_admin') }}" class="back-link">
+            ← Retour au tableau de bord
         </a>
-    </p>
-    <p>
-        <a href="{{ path('app_admin') }}">Retour au tableau de bord</a>
-    </p>
 
-    <h2>Liste des entraîneurs</h2>
-
-    {% if entraineurs is empty %}
-        <p>Aucun entraîneur n'est actuellement enregistré.</p>
-    {% else %}
-        <table border="1" cellpadding="10">
-            <thead>
-                <tr>
-                    <th>Prénom</th>
-                    <th>Nom</th>
-                    <th>E-mail</th>
-                    <th>Poste</th>
-                    <th>Action</th>
-                </tr>
-            </thead>
-
-            <tbody>
-                {% for entraineur in entraineurs %}
-                    <tr>
-                        <td>{{ entraineur.utilisateur.prenom }}</td>
-                        <td>{{ entraineur.utilisateur.nom }}</td>
-                        <td>{{ entraineur.utilisateur.email }}</td>
-                        <td>{{ entraineur.poste }}</td>
-                        
-                    <td>
-                        <a href="{{ path('app_admin_entraineur_modifier', {id: entraineur.id}) }}">
-                            Modifier
-                        </a>
-
-                        <form method="post"
-                            action="{{ path('app_admin_entraineur_supprimer', {id: entraineur.id}) }}"
-                            onsubmit="return confirm('Voulez-vous vraiment supprimer cet entraîneur ?');">
-
-                            <input type="hidden"
-                            name="_token"
-                            value="{{ csrf_token('supprimer_entraineur_' ~ entraineur.id) }}">
-
-                            <button type="submit">Supprimer</button>
-                        </form>
-                    </td>
-
-                    </tr>
-                {% endfor %}
-            </tbody>
-        </table>
-    {% endif %}
-
-</body>
-</html>
+    </main>
+</div>
+{% endblock %}
