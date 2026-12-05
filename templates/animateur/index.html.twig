@@ -1,27 +1,118 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <title>Espace animateur - M2L Basket</title>
-</head>
-<body>
 
-    <h1>Espace animateur</h1>
+{% extends 'base.html.twig' %}
 
-    <p>
-        Bienvenue {{ app.user.prenom }} {{ app.user.nom }}
-    </p>
+{% block title %}Espace animateur - M2L Basket{% endblock %}
 
-    <h2>Gestion du club</h2>
+{% block body %}
 
-    <ul>
-        <li><a href="{{ path('app_animateur_entrainements') }}">Mes entraînements</a></li>
-        <li><a href="{{ path('app_animateur_equipes') }}">Gestion des équipes</a></li>
-        <li><a href="{{ path('app_animateur_competitions') }}">Inscriptions aux compétitions</a></li>
-        <li><a href="{{ path('app_animateur_objectifs') }}">Gestion des objectifs sportifs</a></li>
-    </ul>
+<div class="dashboard">
 
-    <a href="{{ path('app_logout') }}">Se déconnecter</a>
+    <aside class="sidebar">
 
-</body>
-</html>
+        <div class="sidebar-logo">
+            <h2>M2L <span>Basket</span></h2>
+        </div>
+
+        <p class="sidebar-label">ESPACE ANIMATEUR</p>
+
+        <nav class="sidebar-nav">
+            <a href="{{ path('app_animateur') }}" class="active">Tableau de bord</a>
+            <a href="{{ path('app_animateur_entrainements') }}">Mes entraînements</a>
+            <a href="{{ path('app_animateur_equipes') }}">Mes équipes</a>
+            <a href="{{ path('app_animateur_competitions') }}">Compétitions</a>
+            <a href="{{ path('app_animateur_objectifs') }}">Objectifs sportifs</a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <a href="{{ path('app_logout') }}" class="logout-link">
+                Déconnexion
+            </a>
+        </div>
+
+    </aside>
+
+    <main class="dashboard-content">
+
+        <header class="dashboard-header">
+            <div>
+                <span class="page-eyebrow">ESPACE ANIMATEUR</span>
+                <h1>Bonjour {{ app.user.prenom }} !</h1>
+                <p class="welcome-text">
+                    Bienvenue dans votre espace de gestion sportive.
+                </p>
+            </div>
+
+            <div class="admin-badge">
+                <span class="status-dot"></span>
+                Animateur connecté
+            </div>
+        </header>
+
+        <section class="dashboard-section">
+
+            <div class="section-heading">
+                <div>
+                    <h2>Gestion du club</h2>
+                    <p>Retrouvez les fonctionnalités à votre disposition.</p>
+                </div>
+            </div>
+
+            <div class="dashboard-grid">
+
+                <article class="dashboard-card">
+                    <div class="card-icon">🏀</div>
+                    <h3>Mes entraînements</h3>
+                    <p>
+                        Organisez vos séances et consultez les entraînements
+                        dont vous êtes responsable.
+                    </p>
+                    <a href="{{ path('app_animateur_entrainements') }}" class="card-link">
+                        Gérer mes entraînements →
+                    </a>
+                </article>
+
+                <article class="dashboard-card">
+                    <div class="card-icon">👥</div>
+                    <h3>Mes équipes</h3>
+                    <p>
+                        Consultez vos équipes et découvrez les joueurs
+                        qui les composent.
+                    </p>
+                    <a href="{{ path('app_animateur_equipes') }}" class="card-link">
+                        Consulter mes équipes →
+                    </a>
+                </article>
+
+                <article class="dashboard-card">
+                    <div class="card-icon">🏆</div>
+                    <h3>Compétitions</h3>
+                    <p>
+                        Consultez les compétitions disponibles et inscrivez
+                        vos équipes.
+                    </p>
+                    <a href="{{ path('app_animateur_competitions') }}" class="card-link">
+                        Gérer les inscriptions →
+                    </a>
+                </article>
+
+                <article class="dashboard-card">
+                    <div class="card-icon">🎯</div>
+                    <h3>Objectifs sportifs</h3>
+                    <p>
+                        Définissez et suivez les objectifs sportifs
+                        de vos joueurs.
+                    </p>
+                    <a href="{{ path('app_animateur_objectifs') }}" class="card-link">
+                        Gérer les objectifs →
+                    </a>
+                </article>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+{% endblock %}
