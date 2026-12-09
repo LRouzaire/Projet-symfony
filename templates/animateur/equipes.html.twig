@@ -1,50 +1,143 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <title>Mes équipes - M2L Basket</title>
-</head>
-<body>
+{% extends 'base.html.twig' %}
 
-    <h1>Mes équipes</h1>
+{% block title %}Mes équipes - M2L Basket{% endblock %}
 
-    <a href="{{ path('app_animateur') }}">
-        Retour au tableau de bord
-    </a>
+{% block body %}
 
-    {% if equipes is empty %}
-        <p>Aucune équipe ne vous est actuellement associée.</p>
-    {% else %}
+<div class="dashboard">
 
-        {% for equipe in equipes %}
+    <aside class="sidebar">
 
-            <h2>{{ equipe.nom }}</h2>
+        <div class="sidebar-logo">
+            <h2>M2L <span>Basket</span></h2>
+        </div>
 
-            <p>Catégorie : {{ equipe.categorie }}</p>
-            <p>Championnat : {{ equipe.championnat ?? 'Non renseigné' }}</p>
+        <p class="sidebar-label">ESPACE ANIMATEUR</p>
 
-            <h3>Joueurs de l'équipe</h3>
+        <nav class="sidebar-nav">
+            <a href="{{ path('app_animateur') }}">Tableau de bord</a>
+            <a href="{{ path('app_animateur_entrainements') }}">Mes entraînements</a>
+            <a href="{{ path('app_animateur_equipes') }}" class="active">Mes équipes</a>
+            <a href="{{ path('app_animateur_competitions') }}">Compétitions</a>
+            <a href="{{ path('app_animateur_objectifs') }}">Objectifs sportifs</a>
+        </nav>
 
-            {% if equipe.joueurs is empty %}
-                <p>Aucun joueur dans cette équipe.</p>
+        <div class="sidebar-bottom">
+            <a href="{{ path('app_logout') }}" class="logout-link">
+                Déconnexion
+            </a>
+        </div>
+
+    </aside>
+
+    <main class="dashboard-content">
+
+        <header class="page-header">
+            <div>
+                <span class="page-eyebrow">ESPACE ANIMATEUR / ÉQUIPES</span>
+                <h1>Mes équipes</h1>
+                <p class="page-description">
+                    Consultez vos équipes et les joueurs qui les composent.
+                </p>
+            </div>
+
+            <span class="table-count">
+                {{ equipes|length }} équipe(s)
+            </span>
+        </header>
+
+        <section class="dashboard-section">
+
+            {% if equipes is empty %}
+
+                <div class="empty-state">
+                    <div class="empty-icon">👥</div>
+                    <h3>Aucune équipe associée</h3>
+                    <p>Aucune équipe ne vous est actuellement associée.</p>
+                </div>
+
             {% else %}
-                <ul>
-                    {% for joueur in equipe.joueurs %}
-                        <li>
-                            {{ joueur.utilisateur.prenom }}
-                            {{ joueur.utilisateur.nom }}
-                            - N° {{ joueur.numMaillot }}
-                            - {{ joueur.poste }}
-                        </li>
+
+                <div class="dashboard-grid">
+
+                    {% for equipe in equipes %}
+
+                        <article class="dashboard-card">
+
+                            <div class="card-icon">🏀</div>
+
+                            <h3>{{ equipe.nom }}</h3>
+
+                            <div class="team-list">
+                                <span class="team-badge">
+                                    {{ equipe.categorie }}
+                                </span>
+
+                                <span class="match-status">
+                                    {{ equipe.championnat ?? 'Non renseigné' }}
+                                </span>
+                            </div>
+
+                            <div class="form-divider"></div>
+
+                            <h4>Effectif de l'équipe</h4>
+
+                            {% if equipe.joueurs is empty %}
+
+                                <p class="text-muted">
+                                    Aucun joueur dans cette équipe.
+                                </p>
+
+                            {% else %}
+
+                                <div class="team-players">
+
+                                    {% for joueur in equipe.joueurs %}
+
+                                        <div class="team-player">
+
+                                            <div class="player-avatar">
+                                                {{ joueur.utilisateur.prenom|first|upper }}{{ joueur.utilisateur.nom|first|upper }}
+                                            </div>
+
+                                            <div class="team-player-info">
+                                                <strong>
+                                                    {{ joueur.utilisateur.prenom }}
+                                                    {{ joueur.utilisateur.nom }}
+                                                </strong>
+
+                                                <span>
+                                                    N° {{ joueur.numMaillot }}
+                                                    · {{ joueur.poste }}
+                                                </span>
+                                            </div>
+
+                                        </div>
+
+                                    {% endfor %}
+
+                                </div>
+
+                            {% endif %}
+
+                            <div class="form-divider"></div>
+
+                            <p class="text-muted">
+                                {{ equipe.joueurs|length }} joueur(s) dans cette équipe
+                            </p>
+
+                        </article>
+
                     {% endfor %}
-                </ul>
+
+                </div>
+
             {% endif %}
 
-            <hr>
+        </section>
 
-        {% endfor %}
+    </main>
 
-    {% endif %}
+</div>
 
-</body>
-</html>
+{% endblock %}
