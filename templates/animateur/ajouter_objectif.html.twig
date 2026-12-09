@@ -1,18 +1,83 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <title>Ajouter un objectif</title>
-</head>
-<body>
+{% extends 'base.html.twig' %}
 
-    <h1>Ajouter un objectif sportif</h1>
+{% block title %}Ajouter un objectif - M2L Basket{% endblock %}
 
-    <a href="{{ path('app_animateur_objectifs') }}">Retour aux objectifs</a>
+{% block body %}
 
-    {{ form_start(form) }}
-        {{ form_widget(form) }}
-    {{ form_end(form) }}
+<div class="dashboard">
 
-</body>
-</html>
+    <aside class="sidebar">
+
+        <div class="sidebar-logo">
+            <h2>M2L <span>Basket</span></h2>
+        </div>
+
+        <p class="sidebar-label">ESPACE ANIMATEUR</p>
+
+        <nav class="sidebar-nav">
+            <a href="{{ path('app_animateur') }}">Tableau de bord</a>
+            <a href="{{ path('app_animateur_entrainements') }}">Mes entraînements</a>
+            <a href="{{ path('app_animateur_equipes') }}">Mes équipes</a>
+            <a href="{{ path('app_animateur_competitions') }}">Compétitions</a>
+            <a href="{{ path('app_animateur_objectifs') }}" class="active">Objectifs sportifs</a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <a href="{{ path('app_logout') }}" class="logout-link">
+                Déconnexion
+            </a>
+        </div>
+
+    </aside>
+
+    <main class="dashboard-content">
+
+        <header class="page-header">
+            <div>
+                <span class="page-eyebrow">ESPACE ANIMATEUR / OBJECTIFS</span>
+                <h1>Ajouter un objectif sportif</h1>
+                <p class="page-description">
+                    Définissez un nouvel objectif pour l'un de vos joueurs.
+                </p>
+            </div>
+        </header>
+
+        <section class="dashboard-section">
+
+            <div class="form-card">
+
+                <div class="form-section-heading">
+                    <div class="form-section-icon">🎯</div>
+                    <div>
+                        <h2>Informations de l'objectif</h2>
+                        <p>Renseignez les informations du nouvel objectif.</p>
+                    </div>
+                </div>
+
+                {{ form_start(form, {'attr': {'class': 'admin-form'}}) }}
+
+                    <div class="form-grid">
+                        {% for child in form %}
+                            {% if child.vars.name != '_token' %}
+                                <div class="mb-3">
+                                    {{ form_row(child) }}
+                                </div>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit">Créer l'objectif</button>
+                    </div>
+
+                {{ form_end(form) }}
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+{% endblock %}
