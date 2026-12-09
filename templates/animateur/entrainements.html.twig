@@ -1,72 +1,168 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <title>Mes entraînements - M2L Basket</title>
-</head>
-<body>
+{% extends 'base.html.twig' %}
 
-    <h1>Mes entraînements</h1>
+{% block title %}Mes entraînements - M2L Basket{% endblock %}
 
-    <a href="{{ path('app_animateur') }}">Retour au tableau de bord</a>
+{% block body %}
 
-    <p>
-        <a href="{{ path('app_animateur_entrainement_ajouter') }}">
-            Ajouter un entraînement
-        </a>
-    </p>
+<div class="dashboard">
 
-    {% for message in app.flashes('success') %}
-        <p>{{ message }}</p>
-    {% endfor %}
+    <aside class="sidebar">
 
-    {% if entrainements is empty %}
-        <p>Vous n'avez pas encore d'entraînement.</p>
-    {% else %}
-        <table border="1" cellpadding="8">
-            <thead>
-                <tr>
-                    <th>Date</th>
-                    <th>Heure</th>
-                    <th>Lieu</th>
-                    <th>Équipe</th>
-                    <th>Objectif</th>
-                    <th>Actions</th>
-                </tr>
-            </thead>
+        <div class="sidebar-logo">
+            <h2>M2L <span>Basket</span></h2>
+        </div>
 
-            <tbody>
-                {% for entrainement in entrainements %}
-                    <tr>
-                        <td>{{ entrainement.dateEntrainement|date('d/m/Y') }}</td>
-                        <td>{{ entrainement.heure|date('H:i') }}</td>
-                        <td>{{ entrainement.lieu }}</td>
-                        <td>{{ entrainement.equipe.nom }}</td>
-                        <td>{{ entrainement.objectif }}</td>
-                        <td>
-                            <a href="{{ path('app_animateur_entrainement_modifier', {
-                                id: entrainement.id
-                            }) }}">
-                                Modifier
-                            </a>
+        <p class="sidebar-label">ESPACE ANIMATEUR</p>
 
-                            <form method="post"
-                                  action="{{ path('app_animateur_entrainement_supprimer', {
-                                      id: entrainement.id
-                                  }) }}"
-                                  onsubmit="return confirm('Supprimer cet entraînement ?');">
+        <nav class="sidebar-nav">
+            <a href="{{ path('app_animateur') }}">Tableau de bord</a>
+            <a href="{{ path('app_animateur_entrainements') }}" class="active">Mes entraînements</a>
+            <a href="{{ path('app_animateur_equipes') }}">Mes équipes</a>
+            <a href="{{ path('app_animateur_competitions') }}">Compétitions</a>
+            <a href="{{ path('app_animateur_objectifs') }}">Objectifs sportifs</a>
+        </nav>
 
-                                <input type="hidden" name="_token"
-                                    value="{{ csrf_token('supprimer_entrainement_' ~ entrainement.id) }}">
+        <div class="sidebar-bottom">
+            <a href="{{ path('app_logout') }}" class="logout-link">
+                Déconnexion
+            </a>
+        </div>
 
-                                <button type="submit">Supprimer</button>
-                            </form>
-                        </td>
-                    </tr>
-                {% endfor %}
-            </tbody>
-        </table>
-    {% endif %}
+    </aside>
 
-</body>
-</html>
+    <main class="dashboard-content">
+
+        <header class="page-header">
+            <div>
+                <span class="page-eyebrow">ESPACE ANIMATEUR / ENTRAÎNEMENTS</span>
+                <h1>Mes entraînements</h1>
+                <p class="page-description">
+                    Organisez et gérez les séances de vos équipes.
+                </p>
+            </div>
+
+            <a href="{{ path('app_animateur_entrainement_ajouter') }}" class="card-link">
+                + Ajouter un entraînement
+            </a>
+        </header>
+
+        {% for message in app.flashes('success') %}
+            <div class="alert-success">
+                {{ message }}
+            </div>
+        {% endfor %}
+
+        <section class="table-section">
+
+            <div class="table-heading">
+                <div>
+                    <h2>Liste des entraînements</h2>
+                    <p class="page-description">
+                        Retrouvez ici toutes vos séances.
+                    </p>
+                </div>
+
+                <span class="table-count">
+                    {{ entrainements|length }} entraînement(s)
+                </span>
+            </div>
+
+            {% if entrainements is empty %}
+
+                <div class="empty-state">
+                    <div class="empty-icon">🏀</div>
+                    <h3>Aucun entraînement</h3>
+                    <p>Vous n'avez pas encore créé d'entraînement.</p>
+                    <a href="{{ path('app_animateur_entrainement_ajouter') }}" class="card-link">
+                        Créer mon premier entraînement →
+                    </a>
+                </div>
+
+            {% else %}
+
+                <div class="table-container">
+
+                    <table class="data-table">
+
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Heure</th>
+                                <th>Lieu</th>
+                                <th>Équipe</th>
+                                <th>Objectif</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for entrainement in entrainements %}
+                                <tr>
+
+                                    <td>
+                                        <strong>
+                                            {{ entrainement.dateEntrainement|date('d/m/Y') }}
+                                        </strong>
+                                    </td>
+
+                                    <td>
+                                        <span class="jersey-number">
+                                            {{ entrainement.heure|date('H:i') }}
+                                        </span>
+                                    </td>
+
+                                    <td>{{ entrainement.lieu }}</td>
+
+                                    <td>
+                                        <span class="team-badge">
+                                            {{ entrainement.equipe.nom }}
+                                        </span>
+                                    </td>
+
+                                    <td>{{ entrainement.objectif }}</td>
+
+                                    <td>
+                                        <div class="action-buttons">
+
+                                            <a href="{{ path('app_animateur_entrainement_modifier', {
+                                                id: entrainement.id
+                                            }) }}" class="btn-edit">
+                                                Modifier
+                                            </a>
+
+                                            <form method="post"
+                                                  action="{{ path('app_animateur_entrainement_supprimer', {
+                                                      id: entrainement.id
+                                                  }) }}"
+                                                  onsubmit="return confirm('Supprimer cet entraînement ?');">
+
+                                                <input type="hidden"
+                                                       name="_token"
+                                                       value="{{ csrf_token('supprimer_entrainement_' ~ entrainement.id) }}">
+
+                                                <button type="submit" class="btn-delete">
+                                                    Supprimer
+                                                </button>
+
+                                            </form>
+
+                                        </div>
+                                    </td>
+
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            {% endif %}
+
+        </section>
+
+    </main>
+
+</div>
+
+{% endblock %}
