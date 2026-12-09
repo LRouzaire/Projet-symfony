@@ -162,7 +162,6 @@ class AnimateurController extends AbstractController
         return $this->redirectToRoute('app_animateur_entrainements');
     }
 
-
     // Afficher les équipes suivies par l'animateur
     #[Route('/equipes', name: 'app_animateur_equipes')]
     public function equipes(
@@ -194,6 +193,8 @@ class AnimateurController extends AbstractController
             'equipes' => $equipes,
         ]);
     }
+
+    // Afficher les compétitions
     #[Route('/competitions', name: 'app_animateur_competitions')]
     public function competitions(
         CompetitionRepository $competitionRepository,
@@ -209,42 +210,45 @@ class AnimateurController extends AbstractController
 
         return $this->render('animateur/competitions.html.twig', [
             'competitions' => $competitionRepository->findBy([], [
-            'dateDebut' => 'ASC'
-        ]),
+                'dateDebut' => 'ASC'
+            ]),
             'form' => $form->createView(),
         ]);
     }
 
-#[Route('/competitions/inscrire', name: 'app_animateur_competition_inscrire', methods: ['POST'])]
-public function inscrireCompetition(
-    Request $request,
-    EntraineurRepository $entraineurRepository,
-    EntityManagerInterface $entityManager
-): Response {
-    $entraineur = $this->getEntraineurConnecte($entraineurRepository);
+    // Inscrire une équipe à une compétition
+    #[Route('/competitions/inscrire', name: 'app_animateur_competition_inscrire', methods: ['POST'])]
+    public function inscrireCompetition(
+        Request $request,
+        EntraineurRepository $entraineurRepository,
+        EntityManagerInterface $entityManager
+    ): Response {
+        $entraineur = $this->getEntraineurConnecte($entraineurRepository);
 
-    $form = $this->createForm(InscriptionCompetitionType::class, null, [
-        'entraineur' => $entraineur,
-    ]);
+        $form = $this->createForm(InscriptionCompetitionType::class, null, [
+            'entraineur' => $entraineur,
+        ]);
 
-    $form->handleRequest($request);
+        $form->handleRequest($request);
 
-    if ($form->isSubmitted() && $form->isValid()) {
-        $competition = $form->get('competition')->getData();
-        $equipe = $form->get('equipe')->getData();
+        if ($form->isSubmitted() && $form->isValid()) {
+            $competition = $form->get('competition')->getData();
+            $equipe = $form->get('equipe')->getData();
 
-        if ($competition->getEquipes()->contains($equipe)) {
-            $this->addFlash('warning', 'Cette équipe est déjà inscrite à cette compétition.');
-        } else {
-            $competition->addEquipe($equipe);
-            $entityManager->flush();
+            if ($competition->getEquipes()->contains($equipe)) {
+                $this->addFlash('warning', 'Cette équipe est déjà inscrite à cette compétition.');
+            } else {
+                $competition->addEquipe($equipe);
+                $entityManager->flush();
 
-            $this->addFlash('success', 'L’équipe a bien été inscrite à la compétition.');
+                $this->addFlash('success', 'L’équipe a bien été inscrite à la compétition.');
+            }
         }
+
+        return $this->redirectToRoute('app_animateur_competitions');
     }
 
-    return $this->redirectToRoute('app_animateur_competitions');
-}
+    // Afficher les objectifs des joueurs de l'animateur
     #[Route('/objectifs', name: 'app_animateur_objectifs')]
     public function objectifs(
         ObjectifRepository $objectifRepository,
@@ -267,6 +271,8 @@ public function inscrireCompetition(
             'objectifs' => $objectifs,
         ]);
     }
+
+    // Ajouter un objectif sportif
     #[Route('/objectifs/ajouter', name: 'app_animateur_objectif_ajouter')]
     public function ajouterObjectif(
         Request $request,
@@ -297,16 +303,19 @@ public function inscrireCompetition(
             'form' => $form,
         ]);
     }
+
+    // Modifier un objectif sportif
     #[Route('/objectifs/{id}/modifier', name: 'app_animateur_objectif_modifier')]
     public function modifierObjectif(
         Objectif $objectif,
         Request $request,
         EntityManagerInterface $entityManager,
-        EntraineurRepository $entraineurRepository
+        EntraineurRepository $entraineurRepository,
+        EntrainementRepository $entrainementRepository
     ): Response {
         $entraineur = $this->getEntraineurConnecte($entraineurRepository);
 
-        $this->verifierObjectif($objectif, $entraineur);
+        $this->verifierObjectif($objectif, $entraineur, $entrainementRepository);
 
         $form = $this->createForm(ObjectifType::class, $objectif, [
             'entraineur' => $entraineur,
@@ -326,16 +335,19 @@ public function inscrireCompetition(
             'form' => $form,
         ]);
     }
+
+    // Supprimer un objectif sportif
     #[Route('/objectifs/{id}/supprimer', name: 'app_animateur_objectif_supprimer', methods: ['POST'])]
     public function supprimerObjectif(
         Objectif $objectif,
         Request $request,
         EntityManagerInterface $entityManager,
-        EntraineurRepository $entraineurRepository
-        ): Response {
+        EntraineurRepository $entraineurRepository,
+        EntrainementRepository $entrainementRepository
+    ): Response {
         $entraineur = $this->getEntraineurConnecte($entraineurRepository);
 
-        $this->verifierObjectif($objectif, $entraineur);
+        $this->verifierObjectif($objectif, $entraineur, $entrainementRepository);
 
         if ($this->isCsrfTokenValid(
             'supprimer_objectif_' . $objectif->getId(),
@@ -348,7 +360,26 @@ public function inscrireCompetition(
         }
 
         return $this->redirectToRoute('app_animateur_objectifs');
-    }    
+    }
+
+    // Vérifier qu'un objectif appartient aux équipes de l'animateur
+    private function verifierObjectif(
+        Objectif $objectif,
+        Entraineur $entraineur,
+        EntrainementRepository $entrainementRepository
+    ): void {
+        $joueur = $objectif->getJoueur();
+        $equipe = $joueur->getEquipe();
+
+        $entrainements = $entrainementRepository->findBy([
+            'entraineur' => $entraineur,
+            'equipe' => $equipe,
+        ]);
+
+        if (count($entrainements) === 0) {
+            throw $this->createAccessDeniedException(
+                'Vous ne pouvez pas gérer les objectifs des joueurs qui ne font pas partie de vos équipes.'
+            );
+        }
+    }
 }
-
-
