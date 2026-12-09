@@ -1,65 +1,161 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <title>Objectifs sportifs</title>
-</head>
-<body>
+{% extends 'base.html.twig' %}
 
-    <h1>Gestion des objectifs sportifs</h1>
+{% block title %}Objectifs sportifs - M2L Basket{% endblock %}
 
-    <a href="{{ path('app_animateur') }}">Retour au tableau de bord</a>
+{% block body %}
 
-    <p>
-        <a href="{{ path('app_animateur_objectif_ajouter') }}">
-            Ajouter un objectif
-        </a>
-    </p>
+<div class="dashboard">
 
-    {% for message in app.flashes('success') %}
-        <p style="color: green;">{{ message }}</p>
-    {% endfor %}
+    <aside class="sidebar">
 
-    <h2>Liste des objectifs</h2>
+        <div class="sidebar-logo">
+            <h2>M2L <span>Basket</span></h2>
+        </div>
 
-    {% for objectif in objectifs %}
-        <hr>
+        <p class="sidebar-label">ESPACE ANIMATEUR</p>
 
-        <h3>
-            {{ objectif.joueur.utilisateur.prenom }}
-            {{ objectif.joueur.utilisateur.nom }}
-        </h3>
+        <nav class="sidebar-nav">
+            <a href="{{ path('app_animateur') }}">Tableau de bord</a>
+            <a href="{{ path('app_animateur_entrainements') }}">Mes entraînements</a>
+            <a href="{{ path('app_animateur_equipes') }}">Mes équipes</a>
+            <a href="{{ path('app_animateur_competitions') }}">Compétitions</a>
+            <a href="{{ path('app_animateur_objectifs') }}" class="active">Objectifs sportifs</a>
+        </nav>
 
-        <p>Équipe : {{ objectif.joueur.equipe.nom }}</p>
-        <p>Description : {{ objectif.description }}</p>
-        <p>Date de création : {{ objectif.dateCreation|date('d/m/Y') }}</p>
+        <div class="sidebar-bottom">
+            <a href="{{ path('app_logout') }}" class="logout-link">
+                Déconnexion
+            </a>
+        </div>
 
-        {% if objectif.dateEcheance %}
-            <p>Date d'échéance : {{ objectif.dateEcheance|date('d/m/Y') }}</p>
-        {% endif %}
+    </aside>
 
-        <p>Statut : {{ objectif.statut }}</p>
+    <main class="dashboard-content">
 
-        <a href="{{ path('app_animateur_objectif_modifier', {
-            id: objectif.id
-        }) }}">Modifier</a>
+        <header class="page-header">
+            <div>
+                <span class="page-eyebrow">ESPACE ANIMATEUR / OBJECTIFS</span>
+                <h1>Gestion des objectifs sportifs</h1>
+                <p class="page-description">
+                    Définissez et suivez la progression de vos joueurs.
+                </p>
+            </div>
 
-        <form method="post"
-              action="{{ path('app_animateur_objectif_supprimer', {
-                  id: objectif.id
-              }) }}"
-              onsubmit="return confirm('Supprimer cet objectif ?');">
+            <a href="{{ path('app_animateur_objectif_ajouter') }}" class="card-link">
+                + Ajouter un objectif
+            </a>
+        </header>
 
-            <input type="hidden"
-                   name="_token"
-                   value="{{ csrf_token('supprimer_objectif_' ~ objectif.id) }}">
+        {% for message in app.flashes('success') %}
+            <div class="alert-success">
+                {{ message }}
+            </div>
+        {% endfor %}
 
-            <button type="submit">Supprimer</button>
-        </form>
+        <section class="dashboard-section">
 
-    {% else %}
-        <p>Aucun objectif sportif enregistré.</p>
-    {% endfor %}
+            <div class="section-heading">
+                <div>
+                    <h2>Liste des objectifs</h2>
+                    <p>Retrouvez les objectifs sportifs de vos joueurs.</p>
+                </div>
 
-</body>
-</html>
+                <span class="table-count">
+                    {{ objectifs|length }} objectif(s)
+                </span>
+            </div>
+
+            <div class="dashboard-grid">
+
+                {% for objectif in objectifs %}
+
+                    <article class="dashboard-card">
+
+                        <div class="card-icon">🎯</div>
+
+                        <h3>
+                            {{ objectif.joueur.utilisateur.prenom }}
+                            {{ objectif.joueur.utilisateur.nom }}
+                        </h3>
+
+                        <span class="team-badge">
+                            {{ objectif.joueur.equipe.nom }}
+                        </span>
+
+                        <div class="form-divider"></div>
+
+                        <p>
+                            <strong>Description :</strong><br>
+                            {{ objectif.description }}
+                        </p>
+
+                        <p>
+                            <strong>Créé le :</strong>
+                            {{ objectif.dateCreation|date('d/m/Y') }}
+                        </p>
+
+                        {% if objectif.dateEcheance %}
+                            <p>
+                                <strong>Échéance :</strong>
+                                {{ objectif.dateEcheance|date('d/m/Y') }}
+                            </p>
+                        {% endif %}
+
+                        <p>
+                            <strong>Statut :</strong>
+                            <span class="match-status">
+                                {{ objectif.statut }}
+                            </span>
+                        </p>
+
+                        <div class="action-buttons">
+
+                            <a href="{{ path('app_animateur_objectif_modifier', {
+                                id: objectif.id
+                            }) }}" class="btn-edit">
+                                Modifier
+                            </a>
+
+                            <form method="post"
+                                  action="{{ path('app_animateur_objectif_supprimer', {
+                                      id: objectif.id
+                                  }) }}"
+                                  onsubmit="return confirm('Supprimer cet objectif ?');">
+
+                                <input type="hidden"
+                                       name="_token"
+                                       value="{{ csrf_token('supprimer_objectif_' ~ objectif.id) }}">
+
+                                <button type="submit" class="btn-delete">
+                                    Supprimer
+                                </button>
+
+                            </form>
+
+                        </div>
+
+                    </article>
+
+                {% else %}
+
+                    <div class="empty-state">
+                        <div class="empty-icon">🎯</div>
+                        <h3>Aucun objectif sportif</h3>
+                        <p>Vous n'avez pas encore créé d'objectif pour vos joueurs.</p>
+
+                        <a href="{{ path('app_animateur_objectif_ajouter') }}" class="card-link">
+                            Créer un objectif →
+                        </a>
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+{% endblock %}
