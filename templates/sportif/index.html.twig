@@ -1,57 +1,170 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Mon espace sportif</title>
-</head>
-<body>
+{% extends 'base.html.twig' %}
 
-    <h1>Mon espace sportif</h1>
+{% block title %}Mon espace sportif - M2L Basket{% endblock %}
 
-    <h2>
-        Bienvenue {{ app.user.prenom }} {{ app.user.nom }}
-    </h2>
+{% block body %}
 
-    <p>Équipe : {{ joueur.equipe.nom }}</p>
+<div class="dashboard">
 
-    <hr>
+    <aside class="sidebar">
 
-    <h2>Mes objectifs sportifs</h2>
+        <div class="sidebar-logo">
+            <h2>M2L <span>Basket</span></h2>
+        </div>
 
-    {% for objectif in objectifs %}
+        <p class="sidebar-label">ESPACE SPORTIF</p>
 
-        <article>
-            <h3>{{ objectif.description }}</h3>
+        <nav class="sidebar-nav">
+            <a href="{{ path('app_sportif') }}" class="active">Mon tableau de bord</a>
+        </nav>
 
-            <p>
-                Date de création :
-                {{ objectif.dateCreation|date('d/m/Y') }}
-            </p>
+        <div class="sidebar-bottom">
+            <a href="{{ path('app_logout') }}" class="logout-link">
+                Déconnexion
+            </a>
+        </div>
 
-            {% if objectif.dateEcheance %}
-                <p>
-                    Date d'échéance :
-                    {{ objectif.dateEcheance|date('d/m/Y') }}
+    </aside>
+
+    <main class="dashboard-content">
+
+        <header class="dashboard-header">
+            <div>
+                <span class="welcome-text">ESPACE SPORTIF</span>
+                <h1>
+                    Bienvenue {{ app.user.prenom }} {{ app.user.nom }}
+                </h1>
+                <p class="page-description">
+                    Retrouvez vos informations et suivez votre progression sportive.
                 </p>
+            </div>
+
+            <span class="admin-badge">
+                <span class="status-dot"></span>
+                Joueur
+            </span>
+        </header>
+
+        <section class="dashboard-section">
+
+            <div class="section-heading">
+                <h2>Mon équipe</h2>
+            </div>
+
+            <div class="dashboard-grid">
+
+                <article class="dashboard-card">
+
+                    <div class="card-icon">🏀</div>
+
+                    <h3>{{ joueur.equipe.nom }}</h3>
+
+                    <div class="team-list">
+                        <span class="team-badge">
+                            {{ joueur.equipe.categorie }}
+                        </span>
+
+                        <span class="match-status">
+                            {{ joueur.equipe.championnat ?? 'Non renseigné' }}
+                        </span>
+                    </div>
+
+                    <p class="text-muted">
+                        Mon équipe actuelle
+                    </p>
+
+                </article>
+
+                <article class="dashboard-card">
+
+                    <div class="card-icon">🎯</div>
+
+                    <h3>{{ objectifs|length }}</h3>
+
+                    <p class="text-muted">
+                        Objectif(s) sportif(s) à suivre
+                    </p>
+
+                </article>
+
+            </div>
+
+        </section>
+
+        <section class="dashboard-section">
+
+            <div class="section-heading">
+                <div>
+                    <h2>Mes objectifs sportifs</h2>
+                    <p class="page-description">
+                        Suivez les objectifs définis par votre entraîneur.
+                    </p>
+                </div>
+
+                <span class="table-count">
+                    {{ objectifs|length }} objectif(s)
+                </span>
+            </div>
+
+            {% if objectifs is empty %}
+
+                <div class="empty-state">
+                    <div class="empty-icon">🎯</div>
+                    <h3>Aucun objectif pour le moment</h3>
+                    <p>
+                        Votre entraîneur n'a pas encore défini d'objectif sportif.
+                    </p>
+                </div>
+
             {% else %}
-                <p>Aucune date d'échéance définie.</p>
+
+                <div class="dashboard-grid">
+
+                    {% for objectif in objectifs %}
+
+                        <article class="dashboard-card">
+
+                            <div class="card-icon">🎯</div>
+
+                            <h3>{{ objectif.description }}</h3>
+
+                            <div class="form-divider"></div>
+
+                            <p class="text-muted">
+                                Date de création :
+                                <strong>{{ objectif.dateCreation|date('d/m/Y') }}</strong>
+                            </p>
+
+                            <p class="text-muted">
+                                Date d'échéance :
+
+                                {% if objectif.dateEcheance %}
+                                    <strong>{{ objectif.dateEcheance|date('d/m/Y') }}</strong>
+                                {% else %}
+                                    <strong>Non définie</strong>
+                                {% endif %}
+                            </p>
+
+                            <div class="form-divider"></div>
+
+                            <p class="text-muted">Statut de l'objectif</p>
+
+                            <span class="team-badge">
+                                {{ objectif.statut }}
+                            </span>
+
+                        </article>
+
+                    {% endfor %}
+
+                </div>
+
             {% endif %}
 
-            <p>
-                Statut : <strong>{{ objectif.statut }}</strong>
-            </p>
-        </article>
+        </section>
 
-        <hr>
+    </main>
 
-    {% else %}
-        <p>Tu n'as pas encore d'objectif sportif.</p>
-    {% endfor %}
+</div>
 
-    <p>
-        <a href="{{ path('app_logout') }}">Se déconnecter</a>
-    </p>
-
-</body>
-</html>
+{% endblock %}
