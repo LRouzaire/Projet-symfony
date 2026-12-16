@@ -16,13 +16,27 @@
         <p class="sidebar-label">MENU PRINCIPAL</p>
 
         <nav class="sidebar-nav">
-            <a href="{{ path('app_admin') }}">Tableau de bord</a>
-            <a href="{{ path('app_admin_joueurs') }}">Joueurs</a>
-            <a href="{{ path('app_admin_entraineurs') }}">Entraîneurs</a>
-            <a href="{{ path('app_admin_equipes') }}" class="active">Équipes</a>
-            <a href="{{ path('app_admin_entrainements') }}">Entraînements</a>
-            <a href="{{ path('app_admin_competitions') }}">Compétitions</a>
-            <a href="{{ path('app_admin_rencontres') }}">Rencontres</a>
+            <a href="{{ path('app_admin') }}">
+                <span>⌂</span> Tableau de bord
+            </a>
+            <a href="{{ path('app_admin_joueurs') }}">
+                <span>♟</span> Joueurs
+            </a>
+            <a href="{{ path('app_admin_entraineurs') }}" class="active">
+                <span>◎</span> Entraîneurs
+            </a>
+            <a href="{{ path('app_admin_equipes') }}">
+                <span>♜</span> Équipes
+            </a>
+            <a href="{{ path('app_admin_entrainements') }}">
+                <span>◷</span> Entraînements
+            </a>
+            <a href="{{ path('app_admin_competitions') }}">
+                <span>🏆</span> Compétitions
+            </a>
+            <a href="{{ path('app_admin_rencontres') }}">
+                <span>⚑</span> Rencontres
+            </a>
         </nav>
 
         <div class="sidebar-bottom">
