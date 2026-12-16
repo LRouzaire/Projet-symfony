@@ -70,7 +70,7 @@
             {% if entrainements is empty %}
 
                 <div class="empty-state">
-                    <div class="empty-icon">🏀</div>
+                    <div class="empty-icon"><img src="{{ asset('images/icons/basketball.png') }}" alt="" aria-hidden="true"></div>
                     <h3>Aucun entraînement</h3>
                     <p>Vous n'avez pas encore créé d'entraînement.</p>
                     <a href="{{ path('app_animateur_entrainement_ajouter') }}" class="card-link">

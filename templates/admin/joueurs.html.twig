@@ -39,7 +39,7 @@
 
         <div class="sidebar-bottom">
             <a href="{{ path('app_logout') }}" class="logout-link">
-                <span>↪</span> Se déconnecter
+                Se déconnecter
             </a>
         </div>
     </aside>
@@ -80,7 +80,7 @@
             {% if joueurs is empty %}
 
                 <div class="empty-state">
-                    <div class="empty-icon">♟</div>
+                    <div class="empty-icon"><img src="{{ asset('images/icons/people.png') }}" alt="" aria-hidden="true"></div>
                     <h3>Aucun joueur enregistré</h3>
                     <p>
                         Vous n'avez pas encore ajouté de joueur dans le club.

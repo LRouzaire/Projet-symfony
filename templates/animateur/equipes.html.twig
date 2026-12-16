@@ -51,7 +51,7 @@
             {% if equipes is empty %}
 
                 <div class="empty-state">
-                    <div class="empty-icon">👥</div>
+                    <div class="empty-icon"><img src="{{ asset('images/icons/people.png') }}" alt="" aria-hidden="true"></div>
                     <h3>Aucune équipe associée</h3>
                     <p>Aucune équipe ne vous est actuellement associée.</p>
                 </div>
@@ -64,7 +64,7 @@
 
                         <article class="dashboard-card">
 
-                            <div class="card-icon">🏀</div>
+                            <div class="card-icon"><img src="{{ asset('images/icons/basketball.png') }}" alt="" aria-hidden="true"></div>
 
                             <h3>{{ equipe.nom }}</h3>
 
